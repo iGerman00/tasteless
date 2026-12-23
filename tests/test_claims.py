@@ -56,6 +56,14 @@ def test_page_data_is_current():
     assert DATA == json.loads(json.dumps(page_data())), "run python -m tasteless.build_page"
 
 
+def test_file_versions_are_current():
+    from tasteless.build_page import stamp_versions
+
+    html = (REPO / "docs/index.html").read_text()
+    assert html.count("?v=") == 4
+    assert stamp_versions(html) == html, "run python -m tasteless.build_page"
+
+
 def test_red_card_lines():
     # The introduction says no human song contains them, and that they were posted by many accounts.
     app = (REPO / "docs/app.js").read_text()

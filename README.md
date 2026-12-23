@@ -41,7 +41,7 @@ Open [`docs/index.html`](docs/index.html) in a browser to see the page. It works
 
 ## Change the page
 
-The page is plain HTML, CSS and JavaScript in `docs/`, with no build step. Edit a file and refresh. GitHub Pages can serve that folder as it is.
+The page is plain HTML, CSS and JavaScript in `docs/`, so you can edit a file and refresh. GitHub Pages serves that folder as it is. Before you push a change, run the command below. It also updates the `?v=` marks in `index.html`, which stop browsers from mixing new files with old cached ones.
 
 - `index.html`: the words
 - `style.css`: the look

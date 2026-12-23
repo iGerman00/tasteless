@@ -4,7 +4,7 @@
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "lint": "prettier --check docs tests/*.js && eslint docs tests && stylelint docs/*.css && html-validate docs/index.html",
-    "fix": "prettier --write docs tests/*.js && eslint --fix docs tests && stylelint --fix docs/*.css",
+    "fix": "prettier --write docs tests/*.js && eslint --fix docs tests && stylelint --fix docs/*.css && python3 -m tasteless.build_page",
     "test": "node tests/page.test.js"
   },
   "devDependencies": {

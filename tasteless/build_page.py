@@ -1,7 +1,9 @@
 """Write docs/data.js, which the page reads, and data/tasteless-red-flags.csv from results/. Needs no downloads."""
 
 import csv
+import hashlib
 import json
+import re
 from pathlib import Path
 
 UPDATED = "23 December 2026"  # when the slop model was last trained
@@ -171,6 +173,16 @@ def attack_text(a):
     )
 
 
+def stamp_versions(html):
+    """Add a fingerprint to each file index.html loads, so browsers never mix a new page with an old cached stylesheet or script."""
+
+    def stamp(match):
+        name = match[2]
+        return f'{match[1]}="{name}?v={hashlib.sha256((REPO / "docs" / name).read_bytes()).hexdigest()[:8]}"'
+
+    return re.sub(r'(href|src)="([\w-]+\.(?:css|js))(?:\?v=\w+)?"', stamp, html)
+
+
 def write_flags():
     lists, kept = load("lists_2024"), {p["p"] for p in phrases_2026()}
     rows = [["2024", "word", w["w"], " ".join(w["forms"]), w["ai"], w["h"], w["x"]] for w in lists["words"]]
@@ -187,5 +199,7 @@ def write_flags():
 if __name__ == "__main__":
     data = json.dumps(page_data(), separators=(",", ":"), ensure_ascii=False)
     (REPO / "docs/data.js").write_text(f"// Written by tasteless/build_page.py. Edit that or results/ instead.\nwindow.TASTELESS = {data};\n")
+    page = REPO / "docs/index.html"
+    page.write_text(stamp_versions(page.read_text()))
     write_flags()
     print("built docs/data.js", len(data) // 1024, "KB")
