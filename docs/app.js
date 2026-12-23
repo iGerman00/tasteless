@@ -624,6 +624,23 @@ function setUpChecker() {
   load(SAMPLE_2026);
 }
 
+/** Clicking a section title puts its link in the address bar, and copies it too. */
+function setUpAnchors() {
+  if (window.self !== window.top) return; // inside a frame, this page's address isn't the one people should share
+  document.addEventListener('click', async ({ target }) => {
+    const anchor = target.closest('.anchor');
+    if (!anchor) return;
+    try {
+      await navigator.clipboard.writeText(anchor.href);
+      anchor.dataset.copied = '';
+      setTimeout(() => delete anchor.dataset.copied, 1800);
+    } catch {
+      // The link is still in the address bar.
+    }
+  });
+}
+
+setUpAnchors();
 drawCards();
 drawCharts();
 drawCopiedLines();

@@ -115,6 +115,38 @@ small,
   outline-offset: 3px;
 }
 
+/* Section titles link to themselves */
+
+.anchor {
+  text-decoration: none;
+}
+
+.anchor::after {
+  padding-left: 0.3em;
+  color: color-mix(in srgb, currentcolor 45%, transparent);
+  font-weight: 400;
+  content: "#";
+  opacity: 0;
+}
+
+.anchor:hover::after,
+.anchor:focus-visible::after {
+  opacity: 1;
+}
+
+.anchor[data-copied]::after {
+  font-size: 18px;
+  letter-spacing: 0;
+  content: "Link copied";
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .anchor::after {
+    opacity: 1;
+  }
+}
+
 /* Opening */
 
 header {
@@ -559,12 +591,13 @@ td:first-child {
 
 tr.variation td {
   padding-top: 0;
+  color: var(--mute);
   border-top: 0;
 }
 
 tr.variation td:first-child {
   padding-left: 32px;
-  color: var(--mute);
+  color: color-mix(in srgb, var(--ink) 48%, transparent);
   font-weight: 400;
 }
 

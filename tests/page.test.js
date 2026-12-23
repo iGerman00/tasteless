@@ -41,6 +41,22 @@ const refused = {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, 'page scrolls sideways');
 
     const score = text => page.evaluate(t => window.createChecker(window.TASTELESS).analyse(t).score, text);
+    // Every section title links to itself, and a shared link lands on its section.
+    const anchors = await page.locator('.anchor').evaluateAll(all => all.map(a => a.getAttribute('href')));
+    assert.equal(anchors.length, await page.locator('h2, h3.later').count());
+    for (const id of anchors) assert.equal(await page.locator(id).count(), 1, `${id} has no single target`);
+    await page.click('#detector .anchor');
+    assert(page.url().endsWith('#detector'));
+    const shared = await browser.newPage({ viewport: { width, height: 900 } });
+    for (const id of ['#detector', '#the-rhymes']) {
+      await shared.goto('about:blank');
+      await shared.goto(url + id);
+      await shared.waitForTimeout(300);
+      const top = await shared.locator(id).evaluate(section => section.getBoundingClientRect().top);
+      assert(Math.abs(top) < 60, `${id} opened ${top}px away`);
+    }
+    await shared.close();
+
     await page.click('#load-2024');
     const classic = await page.inputValue('#lyrics');
     const plain = await score(classic);
