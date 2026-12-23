@@ -102,17 +102,39 @@ const refused = {
     const knew = page.locator('#lines .variation').filter({ hasText: 'like it knew my name' });
     assert.equal(await knew.locator('b').textContent(), 'knew');
 
+    // The generator only uses vocabulary the page has data for.
+    const unknown = await page.evaluate(() => {
+      const { words, new: words2026, phrases, ph26, rhymes, hero, slop } = window.TASTELESS;
+      const texts = [
+        ...[...words, ...words2026].flatMap(row => row.forms),
+        ...[...phrases, ...ph26, ...rhymes].map(row => row.p),
+        ...hero.map(row => row.l),
+        ...[...slop.p, ...slop.r].map(row => row[0]),
+        ...slop.w.flatMap(row => row[1]),
+      ];
+      const known = new Set(texts.flatMap(text => text.split(/[ /]+/)));
+      // eslint-disable-next-line no-undef -- a constant in generator.js
+      return Object.values(GRAMMAR)
+        .flat()
+        .filter(word => !known.has(word));
+    });
+    assert.deepEqual(unknown, []);
+
     // Every generated song is certified slop.
     const scores = await page.evaluate(() => {
       const { analyse } = window.createChecker(window.TASTELESS);
-      return Array.from({ length: 200 }, () => analyse(window.writeSlop()).score);
+      return Array.from({ length: 200 }, (_, i) => {
+        const song = window.writeSlop(window.TASTELESS, i % 2 ? '2024' : '2026');
+        if (/[{}*]|undefined/.test(song)) throw new Error(`unfinished song: ${song}`);
+        return analyse(song).score;
+      });
     });
     assert(Math.min(...scores) > 95, `a generated song scored only ${Math.min(...scores)}`);
     await page.click('#generate');
     await page.waitForFunction(() => document.getElementById('generate').textContent === 'Skip');
     await page.click('#generate'); // skips to the end
     assert.equal(await page.textContent('#generate'), 'Generate slop');
-    assert.match(await page.inputValue('#lyrics'), /\[Final Chorus\][^▍]+$/);
+    assert.match(await page.inputValue('#lyrics'), /\[Verse 2\][^▍]+$/);
     assert.equal(await page.textContent('#score'), '99%');
 
     await page.click('#share-score');

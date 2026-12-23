@@ -47,7 +47,7 @@ The page is plain HTML, CSS and JavaScript in `docs/`, so you can edit a file an
 - `style.css`: the look
 - `app.js`: charts, lists and the checker's display
 - `checker.js`: the slop score
-- `generator.js`: the slop generator
+- `generator.js`: the slop generator, which fills common AI sentence moulds with words, phrases and rhymes from `data.js`
 - `score-card.js`: the image people can share
 - `data.js`: the numbers, written from `results/` by this command, which needs Python 3.11 or later and no downloads:
 
