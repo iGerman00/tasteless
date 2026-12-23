@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: If you quote these numbers, please credit them as below. A score or a red card is not proof that a song is AI.
+title: "Tasteless: writing patterns in AI music lyrics"
+type: dataset
+authors:
+  - given-names: German
+    family-names: S.
+    alias: iGerman00
+date-released: 2026-12-23
+url: https://tasteless.igerman.cc
+repository-code: https://github.com/iGerman00/tasteless
+license-url: https://github.com/iGerman00/tasteless/blob/main/LICENSE

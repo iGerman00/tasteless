@@ -39,6 +39,10 @@ Open [`docs/index.html`](docs/index.html) in a browser to see the page. It works
 - [`data/tasteless-slop-indicators.csv`](data/tasteless-slop-indicators.csv): every sign the slop score uses, with its weight
 - [`results/`](results): every total behind every chart
 
+## Quote it
+
+Credit "Tasteless by German S., data as of 23 December 2026" and link to https://tasteless.igerman.cc. The "Cite this repository" button on GitHub gives you a full reference. Please don't quote a score as proof that a song is AI.
+
 ## Change the page
 
 The page is plain HTML, CSS and JavaScript in `docs/`, so you can edit a file and refresh. GitHub Pages serves that folder as it is. Before you push a change, run the command below. It also updates the `?v=` marks in `index.html`, which stop browsers from mixing new files with old cached ones.
