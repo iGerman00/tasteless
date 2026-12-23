@@ -27,7 +27,7 @@
     <link rel="icon" href="icon.svg?v=2dbc3057" type="image/svg+xml" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" />
-    <link rel="stylesheet" href="style.css?v=d99b1645" />
+    <link rel="stylesheet" href="style.css?v=2cc0132a" />
     <script>
       // Apply a saved light or dark choice before the page is drawn. Without one, the system setting decides.
       try {
@@ -39,14 +39,33 @@
     </script>
   </head>
   <body>
-    <header>
-      <div>
-        <button type="button" id="theme" aria-label="Switch between light and dark">
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-            <circle cx="12" cy="12" r="9" fill="none" stroke="currentcolor" stroke-width="2.5" />
-            <path d="M12 3a9 9 0 0 1 0 18z" fill="currentcolor" />
+    <nav id="site-nav" aria-label="Sections">
+      <a href="#detector">Slop checker</a>
+      <a href="#same-words">Copied lines</a>
+      <a href="#words">The words</a>
+      <button type="button" popovertarget="menu">All sections</button>
+      <div id="theme" role="group" aria-label="Theme">
+        <button type="button" data-theme-choice="light" aria-label="Light" title="Light">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5" fill="currentcolor" />
+            <path
+              d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"
+              stroke="currentcolor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            />
           </svg>
         </button>
+        <button type="button" data-theme-choice="dark" aria-label="Dark" title="Dark">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path d="M20.5 14.5A9 9 0 0 1 9.5 3.5a9 9 0 1 0 11 11z" fill="currentcolor" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+    <div id="menu" popover></div>
+    <header>
+      <div>
         <h1>Tasteless</h1>
         <div class="opening">
           <div>
@@ -273,7 +292,10 @@
         <div class="two">
           <div>
             <label for="lyrics">Lyrics</label><textarea id="lyrics" spellcheck="false"></textarea>
-            <p class="note">Both samples are parodies written for this page.</p>
+            <div class="row">
+              <button type="button" id="generate">Generate slop</button>
+            </div>
+            <p class="note" id="generate-status" aria-live="off">Both samples are parodies written for this page.</p>
           </div>
           <div>
             <div id="score-box" aria-live="polite">
@@ -282,6 +304,7 @@
             </div>
             <div id="score-bar" aria-hidden="true"><i></i><u></u></div>
             <p class="note">The line marks 50%. Only 1 in 20 human songs scores that high.</p>
+            <div class="row"><button type="button" id="make-card">Make a score card</button></div>
             <div class="key">
               <span style="--c: var(--slop-mark)">Slop sign</span><span style="--c: var(--human-mark)">Human sign</span>
             </div>
@@ -559,8 +582,21 @@
         <p>– G</p>
       </div>
     </section>
+    <dialog id="card-dialog" aria-label="Score card">
+      <img id="card-image" src="data:," alt="" width="1200" height="675" />
+      <div class="row">
+        <button type="button" id="card-copy">Copy image</button>
+        <a class="button" id="card-save" download="tasteless-score.png" href="#detector">Save image</a>
+        <button type="button" id="card-share" hidden>Share</button>
+        <a class="button" id="card-post" href="https://x.com/intent/post" target="_blank" rel="noopener">Post on X</a>
+        <button type="button" id="card-close">Close</button>
+      </div>
+      <p class="note">X can’t attach the image by itself. Copy it first, then paste it into your post.</p>
+    </dialog>
     <script src="data.js?v=7b4df920"></script>
     <script src="checker.js?v=9cbf064f"></script>
-    <script src="app.js?v=08a19b19"></script>
+    <script src="generator.js?v=51ed4f03"></script>
+    <script src="score-card.js?v=15b5d8e0"></script>
+    <script src="app.js?v=52434038"></script>
   </body>
 </html>

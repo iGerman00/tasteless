@@ -60,7 +60,7 @@ def test_file_versions_are_current():
     from tasteless.build_page import stamp_versions
 
     html = (REPO / "docs/index.html").read_text()
-    assert html.count("?v=") == 6
+    assert html.count("?v=") == 8
     assert stamp_versions(html) == html, "run python -m tasteless.build_page"
 
 

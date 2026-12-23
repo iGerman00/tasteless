@@ -496,12 +496,15 @@ function setUpChecker() {
     return 'Suspiciously tasteful.';
   }
 
+  const shownScore = result => Math.max(1, Math.min(99, Math.round(result.score)));
+
   function drawScore(result) {
     const { refusal, words, card, openingWords, uniqueWords } = result;
-    const score = refusal ? null : Math.max(1, Math.min(99, Math.round(result.score)));
+    const score = refusal ? null : shownScore(result);
     const disguised = [...new Set(words.filter(token => token.disguised).map(token => token.word))];
     const colour = card >= 10 ? 'Red' : card >= 7 ? 'Yellow' : '';
 
+    $('make-card').disabled = Boolean(refusal);
     $('score').textContent = refusal ? '–' : `${score}%`;
     $('score-box').dataset.level = refusal ? 0 : score >= 80 ? 3 : score >= 50 ? 2 : 1;
     $('score-bar').firstElementChild.style.width = `${score ?? 0}%`;
@@ -548,8 +551,7 @@ function setUpChecker() {
           .join('');
   }
 
-  function check() {
-    const text = $('lyrics').value;
+  function check(text = $('lyrics').value) {
     const result = analyse(text);
     const highlights = findHighlights(result);
     drawScore(result);
@@ -591,9 +593,121 @@ function setUpChecker() {
   }
 
   function load(text) {
+    if (typing) stopTyping();
+    $('generate-status').textContent = note;
     $('lyrics').value = text;
     check();
   }
+
+  // Slop generator: types a song into the box in small pieces, scoring it as it goes.
+  const note = $('generate-status').textContent;
+  let typing = null;
+
+  function stopTyping() {
+    clearInterval(typing);
+    typing = null;
+    $('lyrics').readOnly = false;
+    $('generate').textContent = 'Generate slop';
+    $('score-box').setAttribute('aria-live', 'polite');
+  }
+
+  function generate() {
+    const tokens = window.toTokens(window.writeSlop());
+    const status = (done, ending) => {
+      $('generate-status').textContent = `${done} of ${tokens.length} tokens. Skill used: 0. ${ending}`;
+    };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      load(tokens.join(''));
+      status(tokens.length, 'No AI was needed.');
+      return;
+    }
+    let done = 0;
+    load('');
+    $('lyrics').readOnly = true;
+    $('generate').textContent = 'Stop';
+    $('score-box').setAttribute('aria-live', 'off');
+    typing = setInterval(() => {
+      done += 1;
+      const text = tokens.slice(0, done).join('');
+      const finished = done === tokens.length;
+      $('lyrics').value = finished ? text : `${text}▍`;
+      $('lyrics').scrollTop = $('lyrics').scrollHeight;
+      status(done, finished ? 'No AI was needed.' : 'Being creative…');
+      if (finished || done % 8 === 0) check(text);
+      if (finished) stopTyping();
+    }, 20);
+  }
+
+  $('generate').onclick = () => {
+    if (!typing) return generate();
+    const text = $('lyrics').value.replace('▍', '');
+    stopTyping();
+    load(text);
+    $('generate-status').textContent = 'Stopped. The most tasteful thing you’ve done today.';
+  };
+
+  // Score card
+  function cardItems({ worst }, highlights, score) {
+    const signs = [...new Map(worst.flatMap(stretch => [...stretch.signs])).values()]
+      .filter(sign => sign.kind === 'Word' || sign.kind === 'Phrase')
+      .sort((a, b) => b.weight - a.weight);
+    const slop = score >= 50;
+    const copied = highlights.filter(h => h.reason.id.startsWith('line:')).map(h => h.reason.name);
+    const names = slop
+      ? [...copied, ...signs.filter(sign => sign.weight > 0).map(sign => sign.name)]
+      : signs
+          .filter(sign => sign.weight < 0)
+          .map(sign => sign.name)
+          .reverse();
+    const chosen = [];
+    for (const name of names) {
+      const repeats = chosen.some(other => ` ${other} `.includes(` ${name} `) || ` ${name} `.includes(` ${other} `));
+      if (!repeats) chosen.push(name);
+      if (chosen.length === 5) break;
+    }
+    return { heading: slop ? 'Worst offences' : 'In its defence', items: chosen.map(name => `“${tidy(name)}”`) };
+  }
+
+  let cardFile = null;
+
+  async function makeCard() {
+    const text = $('lyrics').value;
+    const result = analyse(text);
+    if (result.refusal) return;
+    const score = shownScore(result);
+    const card = { score, verdict: verdict(score), ...cardItems(result, findHighlights(result), score) };
+    const canvas = await window.drawScoreCard(card);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    cardFile = new File([blob], 'tasteless-score.png', { type: 'image/png' });
+
+    $('card-image').src = canvas.toDataURL();
+    await $('card-image').decode();
+    $('card-image').alt = `${score}% tasteless slop. ${card.verdict} ${card.heading}: ${card.items.join(', ')}.`;
+    $('card-save').href = $('card-image').src;
+    $('card-share').hidden = !navigator.canShare?.({ files: [cardFile] });
+    const emoji = score >= 80 ? '🟥' : score >= 50 ? '🟨' : '⬜';
+    const post = new URL('https://x.com/intent/post');
+    post.searchParams.set('text', `${emoji} These lyrics are ${score}% tasteless slop. ${card.verdict}`);
+    post.searchParams.set('url', 'https://tasteless.igerman.cc/#detector');
+    $('card-post').href = post;
+    $('card-copy').textContent = 'Copy image';
+    $('card-dialog').showModal();
+  }
+
+  $('make-card').onclick = makeCard;
+  $('card-copy').onclick = async () => {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': cardFile })]);
+      $('card-copy').textContent = 'Copied';
+    } catch {
+      $('card-copy').textContent = 'Copy was blocked, save it instead';
+    }
+  };
+  $('card-share').onclick = () => navigator.share({ files: [cardFile] }).catch(() => {}); // closing the share sheet is fine
+  $('card-close').onclick = () => $('card-dialog').close();
+  $('card-dialog').onclick = ({ target }) => {
+    if (target === $('card-dialog')) $('card-dialog').close(); // a click outside the card
+  };
 
   $('marked').onpointerover = showTip;
   $('marked').onclick = showTip;
@@ -601,7 +715,7 @@ function setUpChecker() {
   $('marked-area').onpointerleave = event => {
     if (event.pointerType === 'mouse') hideTip();
   };
-  $('lyrics').oninput = check;
+  $('lyrics').oninput = () => check();
   $('load-2026').onclick = () => load(SAMPLE_2026);
   $('load-2024').onclick = () => load(SAMPLE_2024);
   $('clear').onclick = () => {
@@ -624,21 +738,19 @@ function setUpChecker() {
   load(SAMPLE_2026);
 }
 
-/** Switch between light and dark. Going back to what the system uses forgets the choice, so the page follows it again. */
+/** Pick light or dark. Picking what the system already uses forgets the choice, so the page follows the system again. */
 function setUpTheme() {
   const root = document.documentElement;
   const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
   const system = () => (systemDark.matches ? 'dark' : 'light');
-  const other = () => ((root.dataset.theme || system()) === 'dark' ? 'light' : 'dark');
+  const buttons = $('theme').querySelectorAll('button');
 
-  function label() {
-    const text = `Switch to ${other()} mode`;
-    $('theme').title = text;
-    $('theme').setAttribute('aria-label', text);
+  function showCurrent() {
+    const current = root.dataset.theme || system();
+    for (const button of buttons) button.setAttribute('aria-pressed', button.dataset.themeChoice === current);
   }
 
-  $('theme').onclick = () => {
-    const theme = other();
+  function choose(theme) {
     const followSystem = theme === system();
     if (followSystem) delete root.dataset.theme;
     else root.dataset.theme = theme;
@@ -648,10 +760,24 @@ function setUpTheme() {
     } catch {
       // Storage is blocked, so the choice lasts until the page closes.
     }
-    label();
+    showCurrent();
+  }
+
+  for (const button of buttons) button.onclick = () => choose(button.dataset.themeChoice);
+  systemDark.addEventListener('change', showCurrent);
+  new MutationObserver(showCurrent).observe(root, { attributeFilter: ['data-theme'] });
+  showCurrent();
+}
+
+/** Fill the menu with every main section. */
+function setUpMenu() {
+  const titles = [...document.querySelectorAll('h2 .anchor')];
+  $('menu').innerHTML = titles
+    .map(title => `<a href="${title.getAttribute('href')}">${escapeHtml(title.textContent.trim())}</a>`)
+    .join('');
+  $('menu').onclick = ({ target }) => {
+    if (target.closest('a')) $('menu').hidePopover();
   };
-  systemDark.addEventListener('change', label);
-  label();
 }
 
 /** Clicking a section title puts its link in the address bar, and copies it too. */
@@ -671,6 +797,7 @@ function setUpAnchors() {
 }
 
 setUpTheme();
+setUpMenu();
 setUpAnchors();
 drawCards();
 drawCharts();

@@ -41,17 +41,28 @@ const refused = {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, 'page scrolls sideways');
 
     const score = text => page.evaluate(t => window.createChecker(window.TASTELESS).analyse(t).score, text);
-    // The theme button overrides the system, survives a reload, and a second click follows the system again.
+    // Picking a theme overrides the system, survives a reload, and picking the system's own theme forgets the choice.
     const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const chosen = () => page.locator('#theme [aria-pressed="true"]').getAttribute('data-theme-choice');
     const system = await background();
-    await page.click('#theme');
+    const other = colorScheme === 'dark' ? 'light' : 'dark';
+    assert.equal(await chosen(), colorScheme);
+    await page.click(`[data-theme-choice="${other}"]`);
+    assert.equal(await chosen(), other);
     const switched = await background();
     assert.notEqual(switched, system);
     await page.reload({ waitUntil: 'domcontentloaded' });
     assert.equal(await background(), switched, 'the theme was forgotten');
-    await page.click('#theme');
+    await page.click(`[data-theme-choice="${colorScheme}"]`);
     assert.equal(await background(), system);
     assert.equal(await page.evaluate(() => localStorage.getItem('theme')), null);
+
+    // The menu lists every main section and closes after a choice.
+    await page.click('[popovertarget="menu"]');
+    assert.equal(await page.locator('#menu a').count(), await page.locator('h2').count());
+    await page.click('#menu a[href="#the-rhymes"]');
+    assert(page.url().endsWith('#the-rhymes'));
+    assert.equal(await page.locator('#menu').isVisible(), false);
 
     // Every section title links to itself, and a shared link lands on its section.
     const anchors = await page.locator('.anchor').evaluateAll(all => all.map(a => a.getAttribute('href')));
@@ -91,8 +102,30 @@ const refused = {
     const knew = page.locator('#lines .variation').filter({ hasText: 'like it knew my name' });
     assert.equal(await knew.locator('b').textContent(), 'knew');
 
+    // Every generated song is certified slop.
+    const scores = await page.evaluate(() => {
+      const { analyse } = window.createChecker(window.TASTELESS);
+      return Array.from({ length: 200 }, () => analyse(window.writeSlop()).score);
+    });
+    assert(Math.min(...scores) > 95, `a generated song scored only ${Math.min(...scores)}`);
+    await page.click('#generate');
+    await page.waitForFunction(() => document.getElementById('generate').textContent === 'Stop');
+    await page.waitForFunction(() => document.getElementById('generate').textContent === 'Generate slop');
+    assert.match(await page.inputValue('#lyrics'), /\[Final Chorus\][^▍]+$/);
+    assert.equal(await page.textContent('#score'), '99%');
+
+    await page.click('#make-card');
+    await page.locator('#card-dialog').waitFor();
+    assert.equal(
+      await page.locator('#card-image').evaluate(image => image.decode().then(() => image.naturalWidth)),
+      1200,
+    );
+    assert.match(await page.getAttribute('#card-image', 'alt'), /^99% tasteless slop/);
+    await page.click('#card-close');
+
     await page.click('#clear');
     assert.equal(await page.textContent('#score-title'), 'Nothing to check yet');
+    assert(await page.locator('#make-card').isDisabled());
 
     const wordCount = () => page.textContent('#word-count');
     assert.equal(await page.textContent('#word-themes [aria-pressed="true"]'), 'Whispers & echoes');

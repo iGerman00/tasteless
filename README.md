@@ -47,6 +47,8 @@ The page is plain HTML, CSS and JavaScript in `docs/`, so you can edit a file an
 - `style.css`: the look
 - `app.js`: charts, lists and the checker's display
 - `checker.js`: the slop score
+- `generator.js`: the slop generator
+- `score-card.js`: the image people can share
 - `data.js`: the numbers, written from `results/` by this command, which needs Python 3.11 or later and no downloads:
 
 ```bash
