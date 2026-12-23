@@ -502,18 +502,19 @@ function setUpChecker() {
     const { refusal, words, card, openingWords, uniqueWords } = result;
     const score = refusal ? null : shownScore(result);
     const disguised = [...new Set(words.filter(token => token.disguised).map(token => token.word))];
-    const colour = card >= 10 ? 'Red' : card >= 7 ? 'Yellow' : '';
+    const colours = refusal ? null : window.heatColours(window.slopHeat(score, card));
 
     $('share-score').hidden = Boolean(refusal);
     $('score').textContent = refusal ? '–' : `${score}%`;
-    $('score-box').dataset.level = refusal ? 0 : score >= 80 ? 3 : score >= 50 ? 2 : 1;
+    $('score-box').style.background = colours ? `linear-gradient(100deg, ${colours.from}, ${colours.to})` : '';
+    $('score-box').style.color = colours?.ink ?? '';
     $('score-bar').firstElementChild.style.width = `${score ?? 0}%`;
     $('score-title').textContent = refusal ? (words.length ? 'No score' : 'Nothing to check yet') : 'tasteless slop';
     $('score-text').textContent =
       refusal ||
       [
         verdict(score),
-        colour && `${colour} card: ${card} different clichés in the first ${openingWords} words.`,
+        card >= 7 && `${card} different clichés in the first ${openingWords} words.`,
         uniqueWords < 80 && 'That’s short, so treat it as a hint.',
         disguised.length > 1 && `Nice try with the spelling: ${disguised.slice(0, 4).join(', ')}.`,
       ]
@@ -661,6 +662,7 @@ function setUpChecker() {
     const typicalScore = name => data.slop.val.find(row => row[0] === name)[3];
     return {
       score,
+      colours: window.heatColours(window.slopHeat(score, result.card)),
       counts: [
         [whole(result.words.length), 'Words'],
         [slop.length, 'Slop signs'],
@@ -698,7 +700,7 @@ function setUpChecker() {
     $('card-image').alt = `${score}% tasteless slop. ${card.heading}: ${table.join('; ')}.`;
     $('card-save').href = $('card-image').src;
     $('card-share').hidden = !navigator.canShare?.({ files: [cardFile] });
-    const emoji = score >= 80 ? '🟥' : score >= 50 ? '🟨' : '⬜';
+    const emoji = card.colours?.emoji ?? '⬜';
     const tweet = new URL('https://twitter.com/intent/tweet');
     tweet.searchParams.set('text', `${emoji} These lyrics are ${score}% tasteless slop. ${verdict(score)}`);
     tweet.searchParams.set('url', 'https://tasteless.igerman.cc/#detector');

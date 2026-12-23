@@ -1,21 +1,58 @@
 // Draws a score as a 1200 × 675 image that people can share.
 
 const CARD_FONT = 'Archivo, Arial, sans-serif';
-const CARD_COLOURS = { red: ['#cf1126', '#fff'], yellow: ['#ffd60a', '#17150e'], plain: ['#eeecdc', '#17150e'] };
+const CARD_INK = '#17150e';
+
+// From a mild warning to a sending-off
+const HEAT_COLOURS = [
+  [0.25, [255, 243, 148]],
+  [0.5, [255, 214, 10]],
+  [0.85, [249, 115, 22]],
+];
 
 /**
- * score: 1 to 99. counts: [number, label] pairs. heading and signs: the table, with { name, kind, ai, human } rows.
+ * How hot a score looks, from 0 to 1. Clichés in the first 150 words set it: 7 is halfway and 10 is the top. The score
+ * keeps it reasonable: a low one can't look guilty over a few unlucky words, and a high one can't look innocent.
+ */
+function slopHeat(score, cliches) {
+  const between = value => Math.max(0, Math.min(1, value));
+  const lowest = between((score - 25) / 50);
+  const highest = between((score - 10) / 60);
+  return Math.max(lowest, Math.min(highest, between((cliches - 4) / 6)));
+}
+
+/** The two ends of a gradient, the text colour and an emoji for a heat, or null if it's too cool for a colour. */
+function heatColours(heat) {
+  if (heat < 0.25) return null;
+  if (heat > 0.9) return { from: '#cf1126', to: '#b00d1f', ink: '#fff', emoji: '🟥' };
+  const colourAt = value => {
+    const at = Math.max(0.25, Math.min(0.85, value));
+    const next = Math.max(
+      1,
+      HEAT_COLOURS.findIndex(([stop]) => stop >= at),
+    );
+    const [[low, from], [high, to]] = HEAT_COLOURS.slice(next - 1, next + 1);
+    return `rgb(${from.map((channel, i) => Math.round(channel + ((to[i] - channel) * (at - low)) / (high - low))).join(' ')})`;
+  };
+  return { from: colourAt(heat - 0.1), to: colourAt(heat + 0.1), ink: CARD_INK, emoji: heat > 0.6 ? '🟧' : '🟨' };
+}
+
+/**
+ * score: 1 to 99. colours: from heatColours. counts: [number, label] pairs. heading and signs: the table, with { name, kind, ai, human } rows.
  * typical: [label, score] pairs to mark on the scale.
  */
-async function drawScoreCard({ score, counts, heading, signs, typical }) {
+async function drawScoreCard({ score, colours, counts, heading, signs, typical }) {
   await Promise.all([400, 600, 800].map(weight => document.fonts.load(`${weight} 40px Archivo`))).catch(() => {});
   const canvas = document.createElement('canvas');
   canvas.width = 1200;
   canvas.height = 675;
   const ctx = canvas.getContext('2d');
-  const ink = '#17150e';
+  const ink = CARD_INK;
   const mute = '#6b6858';
-  const [panel, panelInk] = CARD_COLOURS[score >= 80 ? 'red' : score >= 50 ? 'yellow' : 'plain'];
+  const { from, to, ink: panelInk } = colours ?? { from: '#eeecdc', to: '#eeecdc', ink };
+  const panel = ctx.createLinearGradient(0, 0, 400, 675);
+  panel.addColorStop(0, from);
+  panel.addColorStop(1, to);
 
   const setFont = (size, weight, spacing) => {
     ctx.font = `${weight} ${size}px ${CARD_FONT}`;
@@ -69,7 +106,7 @@ async function drawScoreCard({ score, counts, heading, signs, typical }) {
   const barTop = 548;
   const along = value => left + ((right - left) * value) / 100;
   box(left, barTop, right - left, 14, '#e6e3d2');
-  box(left, barTop, along(score) - left, 14, score >= 50 ? CARD_COLOURS.red[0] : ink);
+  box(left, barTop, along(score) - left, 14, score >= 50 ? '#cf1126' : ink);
   for (const [label, value] of typical) {
     const nearEnd = value > 50;
     box(along(value) - 1.5, barTop - 8, 3, 30, ink);
@@ -88,4 +125,6 @@ async function drawScoreCard({ score, counts, heading, signs, typical }) {
   return canvas;
 }
 
+window.slopHeat = slopHeat;
+window.heatColours = heatColours;
 window.drawScoreCard = drawScoreCard;

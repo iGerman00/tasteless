@@ -462,6 +462,10 @@ button[aria-pressed="true"] {
   color: inherit;
 }
 
+#share-score:focus-visible {
+  outline-color: currentcolor;
+}
+
 #share-score:hover {
   background: color-mix(in srgb, currentcolor 26%, transparent);
 }
@@ -485,16 +489,6 @@ button[aria-pressed="true"] {
   display: block;
   padding-right: 48px;
   font-size: 21px;
-}
-
-#score-box[data-level="2"] {
-  background: var(--card-yellow);
-  color: var(--card-ink);
-}
-
-#score-box[data-level="3"] {
-  background: var(--card-red);
-  color: #fff;
 }
 
 #score-bar {

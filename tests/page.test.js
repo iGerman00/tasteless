@@ -120,6 +120,32 @@ const refused = {
     });
     assert.deepEqual(unknown, []);
 
+    // The banner gets hotter with more clichés, within limits set by the score, and its text stays readable.
+    const heat = await page.evaluate(() => {
+      const light = colour => {
+        const canvas = document.createElement('canvas').getContext('2d');
+        canvas.fillStyle = colour;
+        canvas.fillRect(0, 0, 1, 1);
+        const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data]
+          .map(channel => channel / 255)
+          .map(channel => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const contrast = (a, b) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
+      const emoji = (score, cliches) => window.heatColours(window.slopHeat(score, cliches))?.emoji;
+      const contrasts = [];
+      for (let value = 0; value <= 1; value += 0.01) {
+        const colours = window.heatColours(value);
+        if (colours) contrasts.push(contrast(colours.from, colours.ink), contrast(colours.to, colours.ink));
+      }
+      return {
+        worst: Math.min(...contrasts),
+        examples: [emoji(4, 12), emoji(14, 5), emoji(38, 7), emoji(52, 10), emoji(99, 2), emoji(99, 20)],
+      };
+    });
+    assert(heat.worst >= 4.5, `banner text contrast is only ${heat.worst}`);
+    assert.deepEqual(heat.examples, [undefined, undefined, '🟨', '🟧', '🟥', '🟥']);
+
     // Every generated song is certified slop.
     const scores = await page.evaluate(() => {
       const { analyse } = window.createChecker(window.TASTELESS);
