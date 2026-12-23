@@ -1,0 +1,113 @@
+Tasteless Public Awareness License, version 1.0
+
+Copyright (c) 2026 iGerman00
+
+This project exists so the public can see what AI-generated music looks like.
+It is not a benchmark to beat, a training signal, or a checklist for hiding
+generated music. This license is permissive for everyone except those uses.
+
+
+1. Definitions
+
+"The Work" means everything in this repository: code, word and phrase lists,
+model weights, scores, statistics, text, page and documentation, in whole or
+in part, and anything derived from them.
+
+"Generative AI System" means a machine learning model that generates text,
+lyrics, music, audio, images, video or code, and any product or service built
+on one. It includes large language models.
+
+"AI Company" means any person or organization that develops, trains, fine-tunes
+or sells a Generative AI System, together with its affiliates and anyone
+acting on its behalf.
+
+
+2. What you may do
+
+Subject to sections 3 and 4, anyone may use, copy, modify, publish and share
+the Work, for free, for any purpose, including commercial ones. That includes
+journalism, research, teaching, criticism, art, and helping listeners or
+platforms recognise and label AI-generated music.
+
+
+3. What nobody may do
+
+You may not use the Work, or let or help anyone else use it:
+
+  a. to train, fine-tune, distil, align, reward, prompt-tune, filter data for,
+     or otherwise develop or improve a Generative AI System;
+
+  b. to evaluate, benchmark, test, compare, rank or red-team a Generative AI
+     System for the purpose of developing, improving or marketing it. The slop
+     score, red card and lists may not be used as a metric, target, loss,
+     reward or quality gate for such a system;
+
+  c. to make AI-generated music, lyrics or titles harder to recognise, or to
+     hide, disguise or deny that they are AI-generated. This applies to record
+     labels, distributors, publishers, streaming services, artists, agencies,
+     software makers and everyone else;
+
+  d. to include the Work in a dataset or corpus that is offered or intended for
+     training or evaluating a Generative AI System; or
+
+  e. to claim that a score or card from the Work proves a particular person
+     used AI.
+
+An AI Company may not use the Work to improve its models, products or services
+in any way, whether or not that use is listed above. Its staff may read the
+Work, and may use it in a private capacity as section 2 allows.
+
+
+4. What you must do
+
+Keep this license and the copyright notice with every copy or substantial part
+of the Work. If you change the Work, say so. Anything you share that is derived
+from the Work must carry the restrictions in section 3.
+
+
+5. What is not restricted
+
+  a. Independent research, journalism or criticism that measures or reports on
+     Generative AI Systems for the public, and is not done for, paid for or
+     directed by an AI Company.
+
+  b. Using an ordinary AI assistant as a tool to read, run or change the Work
+     for a use that this license allows, as long as the Work is not kept to
+     train or evaluate that assistant.
+
+  c. Anything the law lets you do without permission, such as fair use or fair
+     dealing. This license claims no ownership of individual words, common
+     phrases or facts.
+
+
+6. Text and data mining
+
+All rights to text and data mining of the Work for a use barred by section 3
+are expressly reserved, including under Article 4(3) of Directive (EU) 2019/790.
+
+
+7. Ending of rights
+
+If you break this license, your rights under it end at once. They return if you
+stop and undo the breach within 30 days of learning about it, unless you broke
+section 3 on purpose.
+
+
+8. Other people's material
+
+The Work was made from datasets that belong to others and are not included
+here. Their own terms apply to them. See DATA.md.
+
+
+9. No warranty
+
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE
+AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE WORK OR ITS
+USE.
+
+
+10. If part of this fails
+
+If a court finds part of this license unenforceable, the rest still applies.
