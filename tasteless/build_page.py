@@ -29,6 +29,19 @@ SKIPPED_LINES = {
 TRACKED = "shadow whisper echo dance secret endless laughter chaos name whole room quiet scar kept boot fold".split()
 SWEARS = {"bitch", "fuck", "fucking", "shit"}
 CONTRACTIONS = {"ive": "I've", "id": "I'd", "youve": "you've", "ill": "I'll", "im": "I'm", "didnt": "didn't", "cause": "'cause"}
+# Copy-paste lines that are the same idea reworded: the line to lead with, then its variations.
+LINE_VARIATIONS = {
+    "i dont need perfect": ["i dont need a crown"],
+    "your name on my tongue": ["your name in my mouth"],
+    "dust on my boots": ["mud on my boots", "salt on my skin", "ash on my tongue"],
+    "the room goes still": ["when the room goes quiet"],
+    "if the world gets loud": ["when the world gets loud"],
+    "your shoes by the door": ["your boots by the door"],
+    "like it knows my name": ["like it knew my name"],
+    "your coat on the chair": ["your jacket on the chair"],
+    "every scar became a lesson": ["every scar became a story"],
+    "shadows dance": ["shadows play"],
+}
 # How Suno writes when it's given only a description: key in turns_2024 or lines_2024, title, example.
 WRITTEN_TURNS = [
     ("with every X", "With every X / in every X", "“Finding joy in every place”"),
@@ -53,7 +66,7 @@ STRUCTURE = [
     ("oh", "Songs with an “oh”, “yeah” or “la”"),
     ("quest", "Songs with a question mark"),
     ("immrep", "Songs that repeat a line back to back"),
-    ("profan", "Songs that swear"),
+    ("profan", "Songs that curse"),
 ]
 TURNS = [
     ("every scar/mile/crack", "Every scar, every mile", "every + scar, road, promise, breath, storm…"),
@@ -133,6 +146,7 @@ def page_data():
         flood=load("title_flood"),
         yt=load("youtube_titles"),
         hero=lines,
+        line_variations=LINE_VARIATIONS,
         track={w: tracks[w] for w in TRACKED},
         pf=platforms(load("redcard_by_quarter")),
         titles=load("echoes_titles")["rows"],

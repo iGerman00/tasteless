@@ -557,6 +557,21 @@ td:first-child {
   font-weight: 600;
 }
 
+tr.variation td {
+  padding-top: 0;
+  border-top: 0;
+}
+
+tr.variation td:first-child {
+  padding-left: 32px;
+  font-weight: 400;
+}
+
+tr.variation b {
+  color: var(--red);
+  font-weight: 700;
+}
+
 details {
   margin-top: 20px;
 }
@@ -634,6 +649,10 @@ section.authors-note {
   td,
   th {
     padding: 11px 6px;
+  }
+
+  tr.variation td:first-child {
+    padding-left: 16px;
   }
 }
 

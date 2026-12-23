@@ -13,7 +13,7 @@ Open [`docs/index.html`](docs/index.html) in a browser to see the page. It works
 - **ChatGPT is tasteless patient zero.** In 2022, about 32 in every 100,000 Spotify releases had a track with a title like "Echoes of…" or "Whispers in…". The rise starts right after ChatGPT launched. By late 2024 it was 818.
 - **It's piling up at the bottom.** Among artists with under 1,000 followers, 18% of songs released in late 2025 get a red card, up from 2% in early 2023. For artists with over 100,000 followers it went from 1% to 2%.
 - **Hits remain mostly human.** 3 of 1,118 popular songs from 2024 and 2025 got a red card.
-- **New models, same slop.** About half of posted Suno songs get a red card from v3 to v5.5. The clichés changed; the rate didn't.
+- **New models, same slops.** About half of posted Suno songs get a red card from v3 to v5.5. The clichés changed; the rate didn't.
 - **"The room goes still"** was posted by 50 Suno accounts in 2026. It's in none of 1,090,129 human lyrics.
 
 ## Two ways to measure slop

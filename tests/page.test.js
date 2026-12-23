@@ -59,6 +59,10 @@ const refused = {
     await page.locator('#marked mark').filter({ hasText: 'shoes' }).first().hover();
     assert((await page.locator('#mark-tip > div').count()) > 1, 'overlapping reasons are not all listed');
 
+    assert.equal(await page.locator('#lines tr').count(), 35, 'a copy-paste line is missing');
+    const knew = page.locator('#lines .variation').filter({ hasText: 'like it knew my name' });
+    assert.equal(await knew.locator('b').textContent(), 'knew');
+
     await page.click('#clear');
     assert.equal(await page.textContent('#score-title'), 'Nothing to check yet');
 

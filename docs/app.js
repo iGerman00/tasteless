@@ -184,6 +184,32 @@ function drawCards() {
   )}<p>Share of songs using it: ones Suno wrote in 2024, and human ones from 1960 to 2021</p>`;
 }
 
+/** Copy-paste lines, with each reworded version indented under the line it varies and its new words highlighted. */
+function drawCopiedLines() {
+  const rows = new Map(data.hero.map(row => [row.l, row]));
+  const variations = data.line_variations;
+  const nested = new Set(Object.values(variations).flat());
+  const counts = ({ s24, s26, hum }) => [s24, s26, hum].map(count => `<td>${count}</td>`).join('');
+
+  const variation = (line, lead) => {
+    const shared = new Set(lead.split(' '));
+    const words = line
+      .split(' ')
+      .map(word => (shared.has(word) ? word : `<b>${word}</b>`))
+      .join(' ')
+      .replaceAll('</b> <b>', ' ');
+    return `<tr class="variation"><td>${tidy(words)}</td>${counts(rows.get(line))}</tr>`;
+  };
+
+  const body = [...rows.keys()]
+    .filter(line => !nested.has(line))
+    .flatMap(line => [
+      `<tr><td>${tidy(line)}</td>${counts(rows.get(line))}</tr>`,
+      ...(variations[line] ?? []).map(other => variation(other, line)),
+    ]);
+  $('lines').innerHTML = table(['Line', 'Suno 2024', 'Suno 2026', 'Human'], []) + body.join('');
+}
+
 function drawCharts() {
   const suno = 'var(--red)';
   const middle = 'var(--blue)';
@@ -253,10 +279,6 @@ function drawCharts() {
   drawBars('suno-turns', data.written_turns, ['red', 'grey']);
   drawBars('structure', data.structure, ['red', 'grey']);
 
-  $('lines').innerHTML = table(
-    ['Line', 'Suno 2024', 'Suno 2026', 'Human'],
-    data.hero.map(row => [tidy(row.l), row.s24, row.s26, row.hum]),
-  );
   $('rhymes').innerHTML = data.rhymes
     .slice(0, PER_PAGE)
     .map(row => chip(row.p, percent(row.ai), times(row.x)))
@@ -604,6 +626,7 @@ function setUpChecker() {
 
 drawCards();
 drawCharts();
+drawCopiedLines();
 setUpWords();
 setUpPhrases();
 setUpChecker();
