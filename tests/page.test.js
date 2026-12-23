@@ -146,6 +146,12 @@ const refused = {
     assert(heat.worst >= 4.5, `banner text contrast is only ${heat.worst}`);
     assert.deepEqual(heat.examples, [undefined, undefined, '🟨', '🟧', '🟥', '🟥']);
 
+    // The button at the top starts a song in the checker.
+    await page.click('#start-slop');
+    assert(page.url().endsWith('#detector'));
+    assert.equal(await page.textContent('#generate'), 'Skip');
+    await page.click('#generate');
+
     // Every generated song is certified slop.
     const scores = await page.evaluate(() => {
       const { analyse } = window.createChecker(window.TASTELESS);

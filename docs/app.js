@@ -644,6 +644,11 @@ function setUpChecker() {
     }, 20);
   };
 
+  // The button at the top of the page goes to the checker and starts a song.
+  $('start-slop').onclick = () => {
+    if (!typing) $('generate').click();
+  };
+
   // Score card
   function cardContents(result, score) {
     const signs = [...new Map(result.worst.flatMap(stretch => [...stretch.signs])).values()];

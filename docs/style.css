@@ -262,6 +262,24 @@ header h1 {
   line-height: 1.35;
 }
 
+#start-slop {
+  min-height: 60px;
+  margin-top: 12px;
+  padding: 0 30px;
+  border-radius: 30px;
+  background: var(--card-ink);
+  color: var(--card-yellow);
+  font-size: 20px;
+}
+
+#start-slop:hover {
+  background: #000;
+}
+
+#start-slop:focus-visible {
+  outline-color: var(--card-ink);
+}
+
 .card {
   padding: 26px 28px;
   border-radius: 20px;
