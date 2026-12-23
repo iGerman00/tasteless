@@ -728,7 +728,10 @@ function setUpChecker() {
   $('marked-area').onpointerleave = event => {
     if (event.pointerType === 'mouse') hideTip();
   };
-  $('lyrics').oninput = () => check();
+  $('lyrics').oninput = () => {
+    $('generate-status').textContent = note; // the text is no longer the generated song
+    check();
+  };
   $('load-2026').onclick = () => load(SAMPLE_2026);
   $('load-2024').onclick = () => load(SAMPLE_2024);
   $('clear').onclick = () => {

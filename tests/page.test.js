@@ -145,6 +145,10 @@ const refused = {
     );
     assert.match(await page.getAttribute('#card-image', 'alt'), /^99% tasteless slop/);
     await page.click('#card-close');
+    assert.match(await page.textContent('#generate-status'), /tokens/);
+    await page.locator('#lyrics').press('End');
+    await page.locator('#lyrics').press('x');
+    assert.doesNotMatch(await page.textContent('#generate-status'), /tokens/);
 
     await page.click('#clear');
     assert.equal(await page.textContent('#score-title'), 'Nothing to check yet');

@@ -80,7 +80,11 @@ async function drawScoreCard({ score, counts, heading, signs, typical }) {
     });
   }
 
-  write('tasteless.igerman.cc', right, 646, { size: 18, colour: mute, align: 'right' });
+  write('Do not use this card to bully or accuse people · tasteless.igerman.cc', right, 646, {
+    size: 18,
+    colour: mute,
+    align: 'right',
+  });
   return canvas;
 }
 
