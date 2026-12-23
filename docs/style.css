@@ -564,12 +564,13 @@ tr.variation td {
 
 tr.variation td:first-child {
   padding-left: 32px;
+  color: var(--mute);
   font-weight: 400;
 }
 
 tr.variation b {
-  color: var(--red);
-  font-weight: 700;
+  color: var(--ink);
+  font-weight: 600;
 }
 
 details {
