@@ -27,7 +27,7 @@
     <link rel="icon" href="icon.svg?v=2dbc3057" type="image/svg+xml" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" />
-    <link rel="stylesheet" href="style.css?v=2cc0132a" />
+    <link rel="stylesheet" href="style.css?v=bae8e5d4" />
     <script>
       // Apply a saved light or dark choice before the page is drawn. Without one, the system setting decides.
       try {
@@ -294,17 +294,28 @@
             <label for="lyrics">Lyrics</label><textarea id="lyrics" spellcheck="false"></textarea>
             <div class="row">
               <button type="button" id="generate">Generate slop</button>
+              <span class="note" id="generate-status">Both samples are parodies written for this page.</span>
             </div>
-            <p class="note" id="generate-status" aria-live="off">Both samples are parodies written for this page.</p>
           </div>
           <div>
             <div id="score-box" aria-live="polite">
               <b id="score"></b>
               <div><b id="score-title"></b><span id="score-text"></span></div>
+              <button type="button" id="share-score" aria-label="Share this score" title="Share this score">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                  <path
+                    d="M12 15V3.5M7.5 8L12 3.5 16.5 8M5 12.5V20h14v-7.5"
+                    fill="none"
+                    stroke="currentcolor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
             </div>
             <div id="score-bar" aria-hidden="true"><i></i><u></u></div>
             <p class="note">The line marks 50%. Only 1 in 20 human songs scores that high.</p>
-            <div class="row"><button type="button" id="make-card">Make a score card</button></div>
             <div class="key">
               <span style="--c: var(--slop-mark)">Slop sign</span><span style="--c: var(--human-mark)">Human sign</span>
             </div>
@@ -588,15 +599,17 @@
         <button type="button" id="card-copy">Copy image</button>
         <a class="button" id="card-save" download="tasteless-score.png" href="#detector">Save image</a>
         <button type="button" id="card-share" hidden>Share</button>
-        <a class="button" id="card-post" href="https://x.com/intent/post" target="_blank" rel="noopener">Post on X</a>
+        <a class="button" id="card-post" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener"
+          >Post on Twitter</a
+        >
         <button type="button" id="card-close">Close</button>
       </div>
-      <p class="note">X can’t attach the image by itself. Copy it first, then paste it into your post.</p>
+      <p class="note">Twitter can’t attach the image by itself. Copy it first, then paste it into your tweet.</p>
     </dialog>
     <script src="data.js?v=7b4df920"></script>
     <script src="checker.js?v=9cbf064f"></script>
     <script src="generator.js?v=51ed4f03"></script>
-    <script src="score-card.js?v=15b5d8e0"></script>
-    <script src="app.js?v=52434038"></script>
+    <script src="score-card.js?v=54496738"></script>
+    <script src="app.js?v=0afda6cb"></script>
   </body>
 </html>

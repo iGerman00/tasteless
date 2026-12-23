@@ -1,71 +1,86 @@
-// Draws the score card people can share, as a 1200 × 675 image.
+// Draws a score as a 1200 × 675 image that people can share.
 
 const CARD_FONT = 'Archivo, Arial, sans-serif';
+const CARD_COLOURS = { red: ['#cf1126', '#fff'], yellow: ['#ffd60a', '#17150e'], plain: ['#eeecdc', '#17150e'] };
 
-/** score: 1 to 99. verdict: one sentence. heading and items: what goes on the referee's card. */
-async function drawScoreCard({ score, verdict, heading, items }) {
-  await Promise.all([600, 800].map(weight => document.fonts.load(`${weight} 40px Archivo`))).catch(() => {});
+/**
+ * score: 1 to 99. counts: [number, label] pairs. heading and signs: the table, with { name, kind, ai, human } rows.
+ * typical: [label, score] pairs to mark on the scale.
+ */
+async function drawScoreCard({ score, counts, heading, signs, typical }) {
+  await Promise.all([400, 600, 800].map(weight => document.fonts.load(`${weight} 40px Archivo`))).catch(() => {});
   const canvas = document.createElement('canvas');
   canvas.width = 1200;
   canvas.height = 675;
   const ctx = canvas.getContext('2d');
   const ink = '#17150e';
+  const mute = '#6b6858';
+  const [panel, panelInk] = CARD_COLOURS[score >= 80 ? 'red' : score >= 50 ? 'yellow' : 'plain'];
 
-  const write = (text, x, y, { size, weight = 800, colour = ink, spacing = -0.02 }) => {
+  const setFont = (size, weight, spacing) => {
     ctx.font = `${weight} ${size}px ${CARD_FONT}`;
     ctx.letterSpacing = `${size * spacing}px`;
+  };
+  const write = (text, x, y, { size = 24, weight = 400, colour = ink, spacing = 0, align = 'left' } = {}) => {
+    setFont(size, weight, spacing);
     ctx.fillStyle = colour;
+    ctx.textAlign = align;
     ctx.fillText(text, x, y);
   };
-  const widthOf = (text, size, weight = 800) => {
-    ctx.font = `${weight} ${size}px ${CARD_FONT}`;
-    ctx.letterSpacing = `${size * -0.02}px`;
-    return ctx.measureText(text).width;
-  };
-  const roundedBox = (x, y, width, height, colour) => {
+  const box = (x, y, width, height, colour) => {
     ctx.fillStyle = colour;
-    ctx.beginPath();
-    ctx.roundRect(x, y, width, height, 34);
-    ctx.fill();
+    ctx.fillRect(x, y, width, height);
   };
 
-  ctx.fillStyle = '#ffd60a';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  box(0, 0, 1200, 675, '#fdfdf9');
 
-  write(`${score}%`, 44, 286, { size: 290, spacing: -0.06 });
-  write('tasteless slop', 56, 372, { size: 74, spacing: -0.04 });
-
-  let line = '';
-  let y = 434;
-  for (const word of verdict.split(' ')) {
-    const longer = line ? `${line} ${word}` : word;
-    if (widthOf(longer, 32, 600) > 575) {
-      write(line, 58, y, { size: 32, weight: 600 });
-      y += 42;
-      line = word;
-    } else line = longer;
-  }
-  write(line, 58, y, { size: 32, weight: 600 });
-
-  write('tasteless.igerman.cc', 58, 594, { size: 36 });
-  write('Spots clichés. Doesn’t prove a song is AI.', 58, 632, { size: 22, weight: 600, spacing: 0 });
-
-  const [card, text] = score >= 80 ? ['#cf1126', '#fff'] : score >= 50 ? ['#fff394', ink] : ['#fff', ink];
-  ctx.translate(914, 338);
-  ctx.rotate((3.5 * Math.PI) / 180);
-  roundedBox(-236, -262, 500, 552, '#c9a500');
-  roundedBox(-250, -276, 500, 552, card);
-  write(heading, -210, -216, { size: 28, weight: 600, colour: text });
-  items.slice(0, 5).forEach((item, i) => {
-    const top = -196 + i * 90;
-    let size = 40;
-    while (size > 20 && widthOf(item, size) > 420) size -= 1;
-    write(item, -210, top + 58, { size, colour: text });
-    ctx.globalAlpha = 0.25;
-    ctx.fillStyle = text;
-    ctx.fillRect(-210, top + 84, 420, 2);
+  // Left: the score and what was counted
+  box(0, 0, 400, 675, panel);
+  write(`${score}%`, 38, 168, { size: 153, weight: 800, colour: panelInk, spacing: -0.05 });
+  write('tasteless slop', 42, 222, { size: 38, weight: 800, colour: panelInk, spacing: -0.02 });
+  counts.forEach(([number, label], i) => {
+    const y = 416 + i * 58;
+    ctx.globalAlpha = 0.3;
+    box(42, y - 38, 316, 1.5, panelInk);
     ctx.globalAlpha = 1;
+    write(label, 42, y, { colour: panelInk });
+    write(String(number), 358, y, { weight: 800, colour: panelInk, align: 'right' });
   });
+
+  // Right: the strongest signs, with how common each one is
+  const [left, aiColumn, right] = [448, 990, 1152];
+  write(heading, left, 70, { size: 28, weight: 800, spacing: -0.01 });
+  write('AI songs', aiColumn, 70, { size: 21, colour: mute, align: 'right' });
+  write('Human songs', right, 70, { size: 21, colour: mute, align: 'right' });
+  signs.forEach(({ name, kind, ai, human }, i) => {
+    const y = 126 + i * 60;
+    box(left, y - 38, right - left, 1.5, '#dedbc9');
+    let size = 27;
+    setFont(size, 600, 0);
+    while (size > 16 && ctx.measureText(name).width > 330) setFont(--size, 600, 0);
+    const width = ctx.measureText(name).width;
+    write(name, left, y, { size, weight: 600 });
+    write(kind, left + width + 12, y, { size: 19, colour: mute });
+    write(ai.replace('under ', '<'), aiColumn, y, { size: 27, weight: 600, align: 'right' });
+    write(human.replace('under ', '<'), right, y, { size: 27, align: 'right' });
+  });
+
+  // Where the score sits next to typical songs
+  const barTop = 548;
+  const along = value => left + ((right - left) * value) / 100;
+  box(left, barTop, right - left, 14, '#e6e3d2');
+  box(left, barTop, along(score) - left, 14, score >= 50 ? CARD_COLOURS.red[0] : ink);
+  for (const [label, value] of typical) {
+    const nearEnd = value > 50;
+    box(along(value) - 1.5, barTop - 8, 3, 30, ink);
+    write(`${label}: ${value}%`, along(value) + (nearEnd ? 2 : -2), barTop + 48, {
+      size: 20,
+      colour: mute,
+      align: nearEnd ? 'right' : 'left',
+    });
+  }
+
+  write('tasteless.igerman.cc', right, 646, { size: 18, colour: mute, align: 'right' });
   return canvas;
 }
 

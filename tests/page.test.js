@@ -109,12 +109,13 @@ const refused = {
     });
     assert(Math.min(...scores) > 95, `a generated song scored only ${Math.min(...scores)}`);
     await page.click('#generate');
-    await page.waitForFunction(() => document.getElementById('generate').textContent === 'Stop');
-    await page.waitForFunction(() => document.getElementById('generate').textContent === 'Generate slop');
+    await page.waitForFunction(() => document.getElementById('generate').textContent === 'Skip');
+    await page.click('#generate'); // skips to the end
+    assert.equal(await page.textContent('#generate'), 'Generate slop');
     assert.match(await page.inputValue('#lyrics'), /\[Final Chorus\][^▍]+$/);
     assert.equal(await page.textContent('#score'), '99%');
 
-    await page.click('#make-card');
+    await page.click('#share-score');
     await page.locator('#card-dialog').waitFor();
     assert.equal(
       await page.locator('#card-image').evaluate(image => image.decode().then(() => image.naturalWidth)),
@@ -125,7 +126,7 @@ const refused = {
 
     await page.click('#clear');
     assert.equal(await page.textContent('#score-title'), 'Nothing to check yet');
-    assert(await page.locator('#make-card').isDisabled());
+    assert(await page.locator('#share-score').isHidden());
 
     const wordCount = () => page.textContent('#word-count');
     assert.equal(await page.textContent('#word-themes [aria-pressed="true"]'), 'Whispers & echoes');

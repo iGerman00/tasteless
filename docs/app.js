@@ -504,7 +504,7 @@ function setUpChecker() {
     const disguised = [...new Set(words.filter(token => token.disguised).map(token => token.word))];
     const colour = card >= 10 ? 'Red' : card >= 7 ? 'Yellow' : '';
 
-    $('make-card').disabled = Boolean(refusal);
+    $('share-score').hidden = Boolean(refusal);
     $('score').textContent = refusal ? '–' : `${score}%`;
     $('score-box').dataset.level = refusal ? 0 : score >= 80 ? 3 : score >= 50 ? 2 : 1;
     $('score-bar').firstElementChild.style.width = `${score ?? 0}%`;
@@ -560,9 +560,10 @@ function setUpChecker() {
     drawReasons(result, highlights);
   }
 
+  const share = value => (value < 0.1 ? 'under 0.1%' : percent(value));
+
   function explain(reason) {
     if (reason.text) return reason.text;
-    const share = value => (value < 0.1 ? 'under 0.1%' : percent(value));
     const size = Math.abs(reason.weight);
     const strength = size >= 0.4 ? 'Strong' : size >= 0.2 ? 'Medium' : 'Weak';
     const side = reason.weight > 0 ? 'slop' : 'human';
@@ -599,8 +600,9 @@ function setUpChecker() {
     check();
   }
 
-  // Slop generator: types a song into the box in small pieces, scoring it as it goes.
+  // Slop generator: types a song into the box in small pieces, scoring it as it goes. A second click skips to the end.
   const note = $('generate-status').textContent;
+  let song = [];
   let typing = null;
 
   function stopTyping() {
@@ -611,90 +613,101 @@ function setUpChecker() {
     $('score-box').setAttribute('aria-live', 'polite');
   }
 
-  function generate() {
-    const tokens = window.toTokens(window.writeSlop());
-    const status = (done, ending) => {
-      $('generate-status').textContent = `${done} of ${tokens.length} tokens. Skill used: 0. ${ending}`;
-    };
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      load(tokens.join(''));
-      status(tokens.length, 'No AI was needed.');
-      return;
-    }
-    let done = 0;
-    load('');
-    $('lyrics').readOnly = true;
-    $('generate').textContent = 'Stop';
-    $('score-box').setAttribute('aria-live', 'off');
-    typing = setInterval(() => {
-      done += 1;
-      const text = tokens.slice(0, done).join('');
-      const finished = done === tokens.length;
-      $('lyrics').value = finished ? text : `${text}▍`;
-      $('lyrics').scrollTop = $('lyrics').scrollHeight;
-      status(done, finished ? 'No AI was needed.' : 'Being creative…');
-      if (finished || done % 8 === 0) check(text);
-      if (finished) stopTyping();
-    }, 20);
+  function showProgress(done) {
+    $('generate-status').textContent = `${done} of ${song.length} tokens. This isn’t actual AI btw`;
+  }
+
+  function finishSong() {
+    load(song.join(''));
+    showProgress(song.length);
+    $('lyrics').scrollTop = $('lyrics').scrollHeight;
   }
 
   $('generate').onclick = () => {
-    if (!typing) return generate();
-    const text = $('lyrics').value.replace('▍', '');
-    stopTyping();
-    load(text);
-    $('generate-status').textContent = 'Stopped. The most tasteful thing you’ve done today.';
+    if (typing) return finishSong();
+    song = window.toTokens(window.writeSlop());
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return finishSong();
+    load('');
+    $('lyrics').readOnly = true;
+    $('generate').textContent = 'Skip';
+    $('score-box').setAttribute('aria-live', 'off');
+    let done = 0;
+    typing = setInterval(() => {
+      done += 1;
+      if (done === song.length) return finishSong();
+      const text = song.slice(0, done).join('');
+      $('lyrics').value = `${text}▍`;
+      $('lyrics').scrollTop = $('lyrics').scrollHeight;
+      showProgress(done);
+      if (done % 8 === 0) check(text);
+    }, 20);
   };
 
   // Score card
-  function cardItems({ worst }, highlights, score) {
-    const signs = [...new Map(worst.flatMap(stretch => [...stretch.signs])).values()]
-      .filter(sign => sign.kind === 'Word' || sign.kind === 'Phrase')
-      .sort((a, b) => b.weight - a.weight);
-    const slop = score >= 50;
-    const copied = highlights.filter(h => h.reason.id.startsWith('line:')).map(h => h.reason.name);
-    const names = slop
-      ? [...copied, ...signs.filter(sign => sign.weight > 0).map(sign => sign.name)]
-      : signs
-          .filter(sign => sign.weight < 0)
-          .map(sign => sign.name)
-          .reverse();
-    const chosen = [];
-    for (const name of names) {
-      const repeats = chosen.some(other => ` ${other} `.includes(` ${name} `) || ` ${name} `.includes(` ${other} `));
-      if (!repeats) chosen.push(name);
-      if (chosen.length === 5) break;
+  function cardContents(result, score) {
+    const signs = [...new Map(result.worst.flatMap(stretch => [...stretch.signs])).values()];
+    const slop = signs.filter(sign => sign.weight > 0).sort((a, b) => b.weight - a.weight);
+    const human = signs.filter(sign => sign.weight < 0).sort((a, b) => a.weight - b.weight);
+    const copied = findHighlights(result).filter(h => h.reason.id.startsWith('line:'));
+
+    const shown = [];
+    for (const sign of score >= 50 ? slop : human) {
+      const repeats = shown.some(
+        ({ name }) => ` ${name} `.includes(` ${sign.name} `) || ` ${sign.name} `.includes(` ${name} `),
+      );
+      if (!repeats) shown.push(sign);
+      if (shown.length === 7) break;
     }
-    return { heading: slop ? 'Worst offences' : 'In its defence', items: chosen.map(name => `“${tidy(name)}”`) };
+    const typicalScore = name => data.slop.val.find(row => row[0] === name)[3];
+    return {
+      score,
+      counts: [
+        [whole(result.words.length), 'Words'],
+        [slop.length, 'Slop signs'],
+        [human.length, 'Human signs'],
+        [new Set(copied.map(h => h.reason.id)).size, 'Copy-paste lines'],
+      ],
+      heading: score >= 50 ? 'Worst offences' : 'In its defence',
+      signs: shown.map(sign => ({
+        name: tidy(sign.name),
+        kind: sign.kind.toLowerCase(),
+        ai: share(sign.ai),
+        human: share(sign.human),
+      })),
+      typical: [
+        ['Typical human song', typicalScore('Humans, up to 2022')],
+        ['Typical Suno song, 2026', typicalScore('Suno, 2026')],
+      ],
+    };
   }
 
   let cardFile = null;
 
-  async function makeCard() {
-    const text = $('lyrics').value;
-    const result = analyse(text);
+  async function shareScore() {
+    const result = analyse($('lyrics').value.replace('▍', ''));
     if (result.refusal) return;
     const score = shownScore(result);
-    const card = { score, verdict: verdict(score), ...cardItems(result, findHighlights(result), score) };
+    const card = cardContents(result, score);
     const canvas = await window.drawScoreCard(card);
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
     cardFile = new File([blob], 'tasteless-score.png', { type: 'image/png' });
 
     $('card-image').src = canvas.toDataURL();
     await $('card-image').decode();
-    $('card-image').alt = `${score}% tasteless slop. ${card.verdict} ${card.heading}: ${card.items.join(', ')}.`;
+    const table = card.signs.map(sign => `${sign.name}, ${sign.ai} of AI songs and ${sign.human} of human songs`);
+    $('card-image').alt = `${score}% tasteless slop. ${card.heading}: ${table.join('; ')}.`;
     $('card-save').href = $('card-image').src;
     $('card-share').hidden = !navigator.canShare?.({ files: [cardFile] });
     const emoji = score >= 80 ? '🟥' : score >= 50 ? '🟨' : '⬜';
-    const post = new URL('https://x.com/intent/post');
-    post.searchParams.set('text', `${emoji} These lyrics are ${score}% tasteless slop. ${card.verdict}`);
-    post.searchParams.set('url', 'https://tasteless.igerman.cc/#detector');
-    $('card-post').href = post;
+    const tweet = new URL('https://twitter.com/intent/tweet');
+    tweet.searchParams.set('text', `${emoji} These lyrics are ${score}% tasteless slop. ${verdict(score)}`);
+    tweet.searchParams.set('url', 'https://tasteless.igerman.cc/#detector');
+    $('card-post').href = tweet;
     $('card-copy').textContent = 'Copy image';
     $('card-dialog').showModal();
   }
 
-  $('make-card').onclick = makeCard;
+  $('share-score').onclick = shareScore;
   $('card-copy').onclick = async () => {
     try {
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': cardFile })]);

@@ -388,11 +388,6 @@ button,
   cursor: pointer;
 }
 
-button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
 [hidden] {
   display: none !important;
 }
@@ -447,12 +442,33 @@ button[aria-pressed="true"] {
 }
 
 #score-box {
+  position: relative;
   display: flex;
   gap: 24px;
   align-items: center;
   padding: 22px 26px;
   border-radius: 20px;
   background: var(--field);
+}
+
+#share-score {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 46px;
+  min-height: 46px;
+  padding: 0;
+  background: color-mix(in srgb, currentcolor 14%, transparent);
+  color: inherit;
+}
+
+#share-score:hover {
+  background: color-mix(in srgb, currentcolor 26%, transparent);
+}
+
+#generate-status {
+  align-self: center;
+  font-variant-numeric: tabular-nums;
 }
 
 #score-box > b {
@@ -467,6 +483,7 @@ button[aria-pressed="true"] {
 
 #score-box div b {
   display: block;
+  padding-right: 48px;
   font-size: 21px;
 }
 
@@ -583,14 +600,12 @@ mark {
 }
 
 #generate,
-#make-card,
 #card-copy {
   background: var(--card-red);
   color: #fff;
 }
 
 #generate:hover,
-#make-card:hover:enabled,
 #card-copy:hover {
   background: #a90c1d;
 }
