@@ -150,8 +150,26 @@ small,
 /* Opening */
 
 header {
+  position: relative;
   background: var(--card-yellow);
   color: var(--card-ink);
+}
+
+#theme {
+  position: absolute;
+  top: 20px;
+  right: max(5vw, 20px);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  min-height: 48px;
+  padding: 0;
+  background: color-mix(in srgb, var(--card-ink) 10%, transparent);
+  color: var(--card-ink);
+}
+
+#theme:hover {
+  background: color-mix(in srgb, var(--card-ink) 20%, transparent);
 }
 
 header h1 {
@@ -649,6 +667,10 @@ section.authors-note {
 @media (width <= 760px) {
   body {
     font-size: 17px;
+  }
+
+  header {
+    padding-top: 88px;
   }
 
   header h1 {

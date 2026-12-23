@@ -1,6 +1,6 @@
 # Tasteless
 
-**AI music takes three clicks and zero skill from its creators. Here's how real data maps their lack of taste.**
+**AI music takes three clicks to make and zero skill from its creators. Here's how real data maps their lack of taste.**
 
 Tasteless reads the lyrics people post from Suno, Udio, Riffusion and other AI music makers, compares them with human lyrics, and names the clichés. Then it looks at how far they have spread through Spotify and YouTube Music.
 

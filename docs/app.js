@@ -624,6 +624,36 @@ function setUpChecker() {
   load(SAMPLE_2026);
 }
 
+/** Switch between light and dark. Going back to what the system uses forgets the choice, so the page follows it again. */
+function setUpTheme() {
+  const root = document.documentElement;
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+  const system = () => (systemDark.matches ? 'dark' : 'light');
+  const other = () => ((root.dataset.theme || system()) === 'dark' ? 'light' : 'dark');
+
+  function label() {
+    const text = `Switch to ${other()} mode`;
+    $('theme').title = text;
+    $('theme').setAttribute('aria-label', text);
+  }
+
+  $('theme').onclick = () => {
+    const theme = other();
+    const followSystem = theme === system();
+    if (followSystem) delete root.dataset.theme;
+    else root.dataset.theme = theme;
+    try {
+      if (followSystem) localStorage.removeItem('theme');
+      else localStorage.setItem('theme', theme);
+    } catch {
+      // Storage is blocked, so the choice lasts until the page closes.
+    }
+    label();
+  };
+  systemDark.addEventListener('change', label);
+  label();
+}
+
 /** Clicking a section title puts its link in the address bar, and copies it too. */
 function setUpAnchors() {
   if (window.self !== window.top) return; // inside a frame, this page's address isn't the one people should share
@@ -640,6 +670,7 @@ function setUpAnchors() {
   });
 }
 
+setUpTheme();
 setUpAnchors();
 drawCards();
 drawCharts();

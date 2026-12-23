@@ -41,6 +41,18 @@ const refused = {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, 'page scrolls sideways');
 
     const score = text => page.evaluate(t => window.createChecker(window.TASTELESS).analyse(t).score, text);
+    // The theme button overrides the system, survives a reload, and a second click follows the system again.
+    const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const system = await background();
+    await page.click('#theme');
+    const switched = await background();
+    assert.notEqual(switched, system);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    assert.equal(await background(), switched, 'the theme was forgotten');
+    await page.click('#theme');
+    assert.equal(await background(), system);
+    assert.equal(await page.evaluate(() => localStorage.getItem('theme')), null);
+
     // Every section title links to itself, and a shared link lands on its section.
     const anchors = await page.locator('.anchor').evaluateAll(all => all.map(a => a.getAttribute('href')));
     assert.equal(anchors.length, await page.locator('h2, h3.later').count());
