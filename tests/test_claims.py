@@ -2,12 +2,13 @@
 
 import json
 import re
+import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-HTML = (REPO / "web/index.html").read_text()
-APP = (REPO / "web/app.js").read_text()
-COPY = json.loads((REPO / "web/copy.json").read_text())
+sys.path.insert(0, str(REPO))
+HTML = " ".join((REPO / "docs/index.html").read_text().split())
+DATA = json.loads((REPO / "docs/data.js").read_text().split("window.TASTELESS = ", 1)[1].rstrip(";\n"))
 
 
 def load(name):
@@ -30,8 +31,8 @@ def test_title_flood():
     y22 = [r for r in rows if r["q"].startswith("2022")]
     base = 1e5 * sum(r["al"] for r in y22) / sum(r["n"] for r in y22)
     peak = next(r for r in rows if r["q"] == "2024 Q4")
-    assert f"about {round(base)} in every" in COPY["title_flood"]
-    assert f"it was {round(peak['v'])}, from {peak['lb']:,} different labels" in COPY["title_flood"]
+    assert f"about {round(base)} in every" in HTML
+    assert f"it was {round(peak['v'])}, from {peak['lb']:,} different labels" in HTML
     assert f"{round(peak['v'] / base)}×</b>" in HTML
 
 
@@ -43,24 +44,26 @@ def test_artist_size():
         return sum(r[key] * r["n" + key] for r in q) / sum(r["n" + key] for r in q)
 
     early, late = ("2023 Q1", "2023 Q2"), ("2025 Q3", "2025 Q4")
-    assert f"from {round(rate('s', *early))}% of songs released in early 2023 to {round(rate('s', *late))}%" in COPY["release_dates"]
-    assert f"from {round(rate('l', *early))}% to {round(rate('l', *late))}%" in COPY["release_dates"]
+    assert f"from {round(rate('s', *early))}% of songs released in early 2023 to {round(rate('s', *late))}%" in HTML
+    assert f"from {round(rate('l', *early))}% to {round(rate('l', *late))}%" in HTML
     assert f"1 in {round(100 / rate('s', *late))}</b>" in HTML
     assert f"it was 1 in {round(100 / rate('s', *early))}." in HTML
 
 
-def chart(name):
-    return [float(a) for a in re.search(rf"bars\('{name}',\[(.*?)\]\]", APP, re.S)[1].replace("]", ",").split(",") if re.fullmatch(r"\d*\.?\d+", a)]
+def test_page_data_is_current():
+    from tasteless.build_page import page_data
+
+    assert DATA == json.loads(json.dumps(page_data())), "run python -m tasteless.build_page"
 
 
-def test_suno_written_charts():
-    extra = [v for pair in load("lines_2024").values() for v in pair]
-    turns = [v for r in load("turns_2024") for v in r[1:3]] + extra
-    for v in chart("tl"):
-        assert any(abs(v - t) < 0.006 for t in turns), v
-    structure = [100 * v[k] for v in load("structure_2024").values() for k in ("ai", "human")] + extra
-    for v in chart("sl"):
-        assert any(abs(v - s) < 0.06 for s in structure), v
+def test_red_card_lines():
+    # The introduction says no human song contains them, and that they were posted by many accounts.
+    app = (REPO / "docs/app.js").read_text()
+    lines = re.findall(r"'([^']+)'", app[app.index("const lines = [") :].split("]")[0])
+    rows = {r["l"]: r for r in DATA["hero"]}
+    assert len(lines) == 7
+    assert all(rows[line]["hum"] == 0 and rows[line]["s26"] >= 15 for line in lines)
+    assert f"{DATA['human_songs']:,} human lyrics" in HTML
 
 
 def strings(x):

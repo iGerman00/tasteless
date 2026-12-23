@@ -3,9 +3,18 @@
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
+    "lint": "prettier --check docs tests/*.js && eslint docs tests && stylelint docs/*.css && html-validate docs/index.html",
+    "fix": "prettier --write docs tests/*.js && eslint --fix docs tests && stylelint --fix docs/*.css",
     "test": "node tests/page.test.js"
   },
   "devDependencies": {
-    "playwright": "^1.50.0"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "html-validate": "^11.30.0",
+    "playwright": "^1.63.0",
+    "prettier": "^3.10.3",
+    "stylelint": "^18.2.0",
+    "stylelint-config-standard": "^41.1.0"
   }
 }

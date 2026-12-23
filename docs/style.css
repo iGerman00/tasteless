@@ -1,0 +1,644 @@
+/*
+  Neutrals follow Radix Colors: Yellow 1 and 2 for the backgrounds, Sand for text and lines.
+  https://www.radix-ui.com/colors
+*/
+:root {
+  color-scheme: light dark;
+
+  --card-yellow: #ffd60a;
+  --card-red: #cf1126;
+  --card-ink: #17150e;
+  --bg: light-dark(#fdfdf9, #14120b);
+  --bg-alt: light-dark(#fefce9, #1b180f);
+  --ink: light-dark(#21201c, #eeeeec);
+  --mute: light-dark(#63635e, #b5b3ad);
+  --line: light-dark(#e2e1de, #31312e);
+  --field: color-mix(in srgb, var(--ink) 7%, transparent);
+  --field-hover: color-mix(in srgb, var(--ink) 14%, transparent);
+  --red: light-dark(#cf1126, #f0445a);
+  --blue: light-dark(#2b59c3, #5b8def);
+  --grey: light-dark(#8b877a, #8f8a7b);
+  --slop-mark: light-dark(#ffd3d6, #6e1622);
+  --human-mark: light-dark(#8fb0f5, #2b4fa0);
+  --round: 14px;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Base */
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  scroll-padding-top: 20px;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    18px/1.6 Archivo,
+    Arial,
+    sans-serif;
+}
+
+header,
+section,
+footer {
+  padding: clamp(48px, 7vw, 96px) max(5vw, 20px);
+}
+
+header > div,
+section > div,
+footer > div {
+  max-width: 1240px;
+  margin: auto;
+}
+
+section:nth-of-type(even) {
+  background: var(--bg-alt);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+h2 {
+  margin: 0 0 14px;
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+h3 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  line-height: 1.35;
+}
+
+h3.later {
+  margin-top: 56px;
+  font-size: 26px;
+}
+
+p {
+  max-width: 66ch;
+  margin: 0 0 18px;
+}
+
+a {
+  color: inherit;
+}
+
+small,
+.note {
+  color: var(--mute);
+  font-size: 16px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+
+/* Opening */
+
+header {
+  background: var(--card-yellow);
+  color: var(--card-ink);
+}
+
+header h1 {
+  margin: 0 0 clamp(28px, 4vw, 52px);
+  font-size: clamp(64px, 16.5vw, 224px);
+  font-weight: 800;
+  line-height: 0.82;
+  letter-spacing: -0.055em;
+}
+
+.opening {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr) minmax(0, 1.12fr);
+  gap: 44px;
+  align-items: start;
+}
+
+.lead {
+  font-size: clamp(21px, 2vw, 25px);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.card {
+  padding: 26px 28px;
+  border-radius: 20px;
+}
+
+.card.yellow {
+  background: #fff394;
+  box-shadow: 10px 12px 0 #d3ab00;
+  transform: rotate(-2.5deg);
+}
+
+.card.red {
+  background: var(--card-red);
+  color: #fff;
+  box-shadow: 10px 12px 0 #c9a500;
+  transform: rotate(2.5deg);
+}
+
+.card div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px 62px;
+  gap: 10px;
+  align-items: baseline;
+  padding: 7px 0;
+  border-bottom: 1px solid color-mix(in srgb, currentcolor 25%, transparent);
+}
+
+.card div > :nth-child(n + 2) {
+  text-align: right;
+}
+
+.card i {
+  font-size: 15px;
+  font-style: normal;
+}
+
+.card b {
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.card b + b {
+  font-size: 22px;
+}
+
+.card p {
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+section.red {
+  background: var(--card-red);
+  color: #fff;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 36px;
+}
+
+.figures b {
+  display: block;
+  margin-bottom: 14px;
+  font-size: clamp(44px, 5.4vw, 70px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.figures p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+/* Fields, buttons and chips */
+
+textarea,
+input,
+select {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: var(--round);
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+}
+
+select option {
+  background: var(--bg);
+}
+
+textarea {
+  height: 440px;
+  margin-top: 8px;
+  padding: 20px;
+  resize: vertical;
+}
+
+::placeholder {
+  color: var(--mute);
+  opacity: 1;
+}
+
+button {
+  min-height: 52px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--field);
+  color: var(--ink);
+  font:
+    600 17px Archivo,
+    Arial,
+    sans-serif;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--field-hover);
+}
+
+button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.row input,
+.row select {
+  flex: 1 1 240px;
+  width: auto;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.chips span {
+  padding: 8px 16px;
+  border-radius: 20px;
+  background: var(--field);
+}
+
+.chips small {
+  margin-left: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Checker */
+
+.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px;
+}
+
+#score-box {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  padding: 22px 26px;
+  border-radius: 20px;
+  background: var(--field);
+}
+
+#score-box > b {
+  flex: none;
+  min-width: 2.6ch;
+  font-size: 68px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+#score-box div b {
+  display: block;
+  font-size: 21px;
+}
+
+#score-box[data-level="2"] {
+  background: var(--card-yellow);
+  color: var(--card-ink);
+}
+
+#score-box[data-level="3"] {
+  background: var(--card-red);
+  color: #fff;
+}
+
+#score-bar {
+  position: relative;
+  height: 12px;
+  margin: 20px 0 10px;
+  border-radius: 6px;
+  background: var(--field);
+}
+
+#score-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--red);
+  transition: width 0.25s;
+}
+
+#score-bar u {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 2px;
+  height: 22px;
+  background: var(--ink);
+}
+
+#marked-area {
+  position: relative;
+}
+
+#marked {
+  height: 330px;
+  overflow: auto;
+  padding: 20px;
+  border-radius: var(--round);
+  background: var(--field);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+mark {
+  border-radius: 4px;
+  color: inherit;
+  font-weight: 600;
+  cursor: help;
+}
+
+.slop-1 {
+  background: color-mix(in srgb, var(--slop-mark) 45%, transparent);
+}
+
+.slop-2 {
+  background: var(--slop-mark);
+}
+
+.slop-3 {
+  background: var(--slop-mark);
+  box-shadow: inset 0 -3px var(--red);
+}
+
+.human-1 {
+  background: color-mix(in srgb, var(--human-mark) 30%, transparent);
+}
+
+.human-2 {
+  background: color-mix(in srgb, var(--human-mark) 60%, transparent);
+}
+
+.human-3 {
+  background: var(--human-mark);
+}
+
+#reasons p {
+  max-width: none;
+  margin: 16px 0 0;
+}
+
+.tip {
+  position: absolute;
+  z-index: 2;
+  display: none;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 15px;
+  line-height: 1.45;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#marked-area .tip {
+  width: max-content;
+  max-width: min(340px, 100%);
+  white-space: normal;
+}
+
+#marked-area .tip div + div {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--bg) 30%, transparent);
+}
+
+/* Charts and tables */
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 18px 0;
+  font-size: 16px;
+}
+
+.key span::before {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  border-radius: 4px;
+  background: var(--c);
+  content: "";
+}
+
+.line-chart {
+  position: relative;
+  margin: 10px 0;
+}
+
+.line-chart svg {
+  display: block;
+  width: 100%;
+  height: 400px;
+  overflow: visible;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr);
+  gap: 8px 28px;
+  align-items: center;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+
+.bar-values {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 60px;
+  gap: 4px 12px;
+  align-items: center;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-values u {
+  display: block;
+  min-width: 2px;
+  height: 16px;
+  border-radius: 0 5px 5px 0;
+  background: var(--red);
+}
+
+.bar-values u.blue {
+  background: var(--blue);
+}
+
+.bar-values u.grey {
+  background: var(--grey);
+}
+
+#titles .bar-values {
+  grid-template-columns: minmax(0, 1fr) 100px;
+}
+
+#titles .bar-values span {
+  white-space: nowrap;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+td,
+th {
+  padding: 13px 10px;
+  border-top: 1px solid var(--line);
+  text-align: right;
+  vertical-align: top;
+}
+
+th {
+  border: 0;
+  color: var(--mute);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+td:first-child,
+th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+td:first-child {
+  font-weight: 600;
+}
+
+details {
+  margin-top: 20px;
+}
+
+summary {
+  width: fit-content;
+  padding: 12px 0;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--mute);
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+
+/* Closing note */
+
+section.authors-note {
+  background: var(--card-yellow);
+  color: var(--card-ink);
+}
+
+.authors-note p {
+  font-size: 19px;
+  line-height: 1.65;
+}
+
+@media (width <= 1080px) {
+  .opening {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+
+  .opening > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width <= 760px) {
+  body {
+    font-size: 17px;
+  }
+
+  header h1 {
+    font-size: 20vw;
+  }
+
+  #score-box {
+    flex-direction: column;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .opening,
+  .two,
+  .bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    margin-right: 10px;
+    padding: 22px;
+  }
+
+  .figures {
+    gap: 32px 24px;
+  }
+
+  .line-chart svg {
+    height: 300px;
+  }
+
+  td,
+  th {
+    padding: 11px 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #score-bar i {
+    transition: none;
+  }
+}

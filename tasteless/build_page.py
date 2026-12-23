@@ -1,9 +1,10 @@
-"""Build docs/index.html and data/tasteless-red-flags.csv from results/ and web/. Needs no downloads."""
+"""Write docs/data.js, which the page reads, and data/tasteless-red-flags.csv from results/. Needs no downloads."""
 
 import csv
 import json
 from pathlib import Path
 
+UPDATED = "23 December 2026"  # when the slop model was last trained
 REPO = Path(__file__).resolve().parent.parent
 
 # Music terms that leak in from prompts and section labels.
@@ -26,6 +27,34 @@ SKIPPED_LINES = {
     "your laugh hit hard",
 }
 TRACKED = "shadow whisper echo dance secret endless laughter chaos name whole room quiet scar kept boot fold".split()
+SWEARS = {"bitch", "fuck", "fucking", "shit"}
+CONTRACTIONS = {"ive": "I've", "id": "I'd", "youve": "you've", "ill": "I'll", "im": "I'm", "didnt": "didn't", "cause": "'cause"}
+# How Suno writes when it's given only a description: key in turns_2024 or lines_2024, title, example.
+WRITTEN_TURNS = [
+    ("with every X", "With every X / in every X", "“Finding joy in every place”"),
+    ("X and Y intertwine/collide/align", "Things collide, ignite, align, intertwine, unite", "“In a world where dreams collide”"),
+    ("two_words_in_two_words", "Two words + “in” + two words", "“Justice burns in hollow sight”"),
+    ("opens_with_in", "The song opens with “In…”", "“In the dark where shadows creep”"),
+    ("every X a Y", "Every X a Y", "“Every step a story told”"),
+    ("in the X we Y", "In the X we Y", "“In the dark we find our light”"),
+    ("from the X to the Y", "From X to Y", "A sweep across two extremes"),
+    ("through the X and the Y", "Through the X and the Y", "“Through the highs and through the lows”"),
+    ("possessive abstraction (heart's/night's/city's X)", "The night’s embrace, the city’s glow", "A place or time gets a body or a mood"),
+    ("we rise / we stand / well rise", "We rise, shine, soar, stand tall", "The chorus as a pep talk"),
+    ("where X meet(s)/collide", "Where X meets, collides, dwells, blooms", "“Where beauty meets the vast”"),
+    ("dance as metaphor (X dance)", "Shadows, stars or flames dance", "“Shadows dance”"),
+    ("body as weather/fire (heart on fire, soul ablaze)", "Hearts on fire, souls ablaze", "“Hearts on fire”"),
+]
+STRUCTURE = [
+    ("all4", "Every section is exactly four lines"),
+    ("rhymed", "Lines that rhyme exactly with a neighbour"),
+    ("sch_AABB", "Four-line sections rhymed AABB"),
+    ("lines_with_i_or_you", "Lines containing I or you"),
+    ("oh", "Songs with an “oh”, “yeah” or “la”"),
+    ("quest", "Songs with a question mark"),
+    ("immrep", "Songs that repeat a line back to back"),
+    ("profan", "Songs that swear"),
+]
 TURNS = [
     ("every scar/mile/crack", "Every scar, every mile", "every + scar, road, promise, breath, storm…"),
     ("household props", "By the door, on the counter", "Proof of humanity through furniture"),
@@ -83,20 +112,25 @@ def platforms(rates):
 
 
 def page_data():
-    copy = json.loads((REPO / "web/copy.json").read_text())
     lists, turns, tracks = load("lists_2024"), load("turns_2026"), load("word_tracks")
     lines = [r for r in load("copy_paste_lines")["rows"] if r["s26"] and r["l"] not in SKIPPED_LINES]
     lines.sort(key=lambda r: -r["s26"] if r["s26"] > r["s24"] else 1000 - r["s24"])
+    lines_2024 = load("lines_2024")
+    moulds = {r[0]: r[1:3] for r in load("turns_2024")} | lines_2024
+    structure = {k: [100 * v["ai"], 100 * v["human"]] for k, v in load("structure_2024").items()} | lines_2024
+    words = [{**w, "w": "crooked" if w["w"] == "crook" else w["w"]} for w in lists["words"]]
+    rounded = lambda pair: [round(v, 3) for v in pair]
     return dict(
+        human_songs=load("copy_paste_lines")["hum"],
+        top_words=pick(sorted(words, key=lambda w: -w["ai"])[:7], "w", "ai", "h"),
+        written_turns=[[title, note, *rounded(moulds[k])] for k, title, note in WRITTEN_TURNS],
+        structure=[[title, "", *rounded(structure[k])] for k, title in STRUCTURE],
         slop=load("slop_model"),
         size=load("redcard_by_artist_size"),
-        sizemax=25,
-        upd=copy["updated"],
+        upd=UPDATED,
         game=attack_text(load("slop_attacks")),
         rel=load("redcard_by_release"),
-        relmax=7,
         flood=load("title_flood"),
-        floodtxt=copy["title_flood"],
         yt=load("youtube_titles"),
         hero=lines,
         track={w: tracks[w] for w in TRACKED},
@@ -104,10 +138,9 @@ def page_data():
         titles=load("echoes_titles")["rows"],
         turns=[[title, note, turns[k]["s24"], turns[k]["s26"], turns[k]["hum"]] for k, title, note in TURNS],
         rhymes=lists["rhymes"],
-        miss=lists["miss"],
-        leak=copy["release_dates"],
+        miss=[{**r, "w": CONTRACTIONS.get(r["w"], r["w"])} for r in lists["miss"] if r["w"] not in SWEARS][:40],
         time=timeline(load("redcard_by_quarter"), load("lrclib_by_added")),
-        words=[{k: v for k, v in w.items() if k not in "uh"} for w in lists["words"]],
+        words=[{k: v for k, v in w.items() if k not in "uh"} for w in words],
         new=pick(load("words_2026"), "w", "forms", "ai", "x"),
         phrases=pick([p for p in lists["phrases"] if p["p"] != "oo yeah"], "p", "ai", "x"),
         ph26=phrases_2026(),
@@ -138,9 +171,7 @@ def write_flags():
 
 
 if __name__ == "__main__":
-    web = {name: (REPO / "web" / name).read_text() for name in ("index.html", "style.css", "app.js")}
-    data = json.dumps(page_data(), separators=(",", ":"), ensure_ascii=False).replace("<", "\\u003c")
-    html = web["index.html"].replace("__CSS__", web["style.css"]).replace("__JS__", web["app.js"]).replace("__DATA__", data)
-    (REPO / "docs/index.html").write_text(html)
+    data = json.dumps(page_data(), separators=(",", ":"), ensure_ascii=False)
+    (REPO / "docs/data.js").write_text(f"// Written by tasteless/build_page.py. Edit that or results/ instead.\nwindow.TASTELESS = {data};\n")
     write_flags()
-    print("built docs/index.html", len(html) // 1024, "KB")
+    print("built docs/data.js", len(data) // 1024, "KB")

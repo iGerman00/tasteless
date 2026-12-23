@@ -9,7 +9,12 @@ const url = 'file://' + path.join(__dirname, '../docs/index.html');
 const disguises = {
   'lookalike letters': t => t.replace(/o/g, 'о').replace(/e/g, 'е'),
   leetspeak: t => t.replace(/o/g, '0').replace(/e/g, '3').replace(/i/g, '1'),
-  misspellings: t => t.replace(/whispers/gi, 'whipsers').replace(/shadows/gi, 'shadwos').replace(/neon/gi, 'n e o n').replace(/dreams/gi, 'dreeeams'),
+  misspellings: t =>
+    t
+      .replace(/whispers/gi, 'whipsers')
+      .replace(/shadows/gi, 'shadwos')
+      .replace(/neon/gi, 'n e o n')
+      .replace(/dreams/gi, 'dreeeams'),
   'invisible characters': t => t.replace(/([a-z])([a-z])/g, '$1\u200b$2'),
   capitals: t => t.toUpperCase(),
   hyphens: t => t.replace(/([a-z]{2})([a-z]{3})/g, '$1-$2'),
@@ -25,16 +30,19 @@ const refused = {
 (async () => {
   const browser = await chromium.launch();
   const errors = [];
-  for (const [width, colorScheme] of [[1200, 'light'], [390, 'dark']]) {
+  for (const [width, colorScheme] of [
+    [1200, 'light'],
+    [390, 'dark'],
+  ]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme });
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(url, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(300);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, 'page scrolls sideways');
 
-    const score = text => page.evaluate(t => window.__check(t)[1], text);
-    await page.click('#s24');
-    const classic = await page.inputValue('#ly');
+    const score = text => page.evaluate(t => window.createChecker(window.TASTELESS).analyse(t).score, text);
+    await page.click('#load-2024');
+    const classic = await page.inputValue('#lyrics');
     const plain = await score(classic);
     assert(plain > 95, `the 2024 parody scored ${plain}`);
     for (const [name, change] of Object.entries(disguises)) {
@@ -43,20 +51,27 @@ const refused = {
     }
     for (const [name, text] of Object.entries(refused)) assert.equal(await score(text), null, `${name} got a score`);
 
-    await page.click('#s26');
+    await page.click('#load-2026');
     const mark = page.locator('#marked mark').filter({ hasText: 'goes' }).first();
     await mark.hover();
-    const tip = await page.locator('#mt').innerText();
+    const tip = await page.locator('#mark-tip').innerText();
     assert(tip.includes('the room goes still'), `tooltip said: ${tip}`);
     await page.locator('#marked mark').filter({ hasText: 'shoes' }).first().hover();
-    assert((await page.locator('#mt > div').count()) > 1, 'overlapping reasons are not all listed');
+    assert((await page.locator('#mark-tip > div').count()) > 1, 'overlapping reasons are not all listed');
 
-    await page.click('#clr');
-    assert.equal(await page.textContent('#vt'), 'Nothing to check yet');
-    await page.fill('#q', 'whisper');
-    assert.equal(await page.textContent('#wc'), '0 words');
-    await page.click('#er [data-e="2024"]');
-    assert.equal(await page.textContent('#wc'), '1 word');
+    await page.click('#clear');
+    assert.equal(await page.textContent('#score-title'), 'Nothing to check yet');
+
+    const wordCount = () => page.textContent('#word-count');
+    assert.equal(await page.textContent('#word-themes [aria-pressed="true"]'), 'Whispers & echoes');
+    assert.equal(await wordCount(), '32 words');
+    await page.fill('#word-search', 'neon');
+    assert.equal(await wordCount(), '1 word', 'search should cover every theme');
+    await page.fill('#word-search', 'whisper');
+    await page.click('#word-era [data-era="2026"]');
+    assert.equal(await wordCount(), '0 words');
+    assert.equal(await page.locator('#yellow-card > div').count(), 8);
+    assert.equal(await page.locator('#red-card > div').count(), 8);
     console.log(`${width}px ${colorScheme}: ok`);
   }
   assert.deepEqual(errors, []);

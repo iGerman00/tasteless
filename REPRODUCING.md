@@ -65,4 +65,4 @@ python -m tasteless.run analyse --new-lists
 
 - **The metadata download stops on a timer.** `fetch.ai_music_metadata` reads as many songs as it can in 1,100 seconds, so a faster connection gets more. `fetch.music_arena` has a time limit too.
 - **Kaggle can't be pinned.** It always serves the latest version.
-- **Two charts have numbers typed in by hand.** They're the sentence moulds and the song structure bars in `web/app.js`. `tests/test_claims.py` fails if they stop matching `results/`.
+- **The sentences on the page have numbers typed in by hand.** `tests/test_claims.py` fails if the main ones stop matching `results/`.
