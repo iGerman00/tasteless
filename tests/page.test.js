@@ -60,6 +60,19 @@ const refused = {
     // The menu lists every main section and closes after a choice.
     await page.click('[popovertarget="menu"]');
     assert.equal(await page.locator('#menu a').count(), await page.locator('h2').count());
+    // On a short screen it scrolls down to the last link, and never sideways.
+    await page.setViewportSize({ width, height: 420 });
+    const menu = await page.locator('#menu').evaluate(element => {
+      element.scrollTop = element.scrollHeight;
+      const last = element.querySelector('a:last-child').getBoundingClientRect();
+      const box = element.getBoundingClientRect();
+      return {
+        reachesLast: last.bottom <= box.bottom && box.bottom <= window.innerHeight,
+        sideways: element.scrollWidth > element.clientWidth,
+      };
+    });
+    assert.deepEqual(menu, { reachesLast: true, sideways: false });
+    await page.setViewportSize({ width, height: 900 });
     await page.click('#menu a[href="#the-rhymes"]');
     assert(page.url().endsWith('#the-rhymes'));
     assert.equal(await page.locator('#menu').isVisible(), false);

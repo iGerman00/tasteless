@@ -171,8 +171,10 @@ small,
 
 #menu {
   inset: 68px max(5vw, 20px) auto auto;
+  max-height: calc(100vh - 88px);
   max-height: calc(100dvh - 88px);
-  overflow: auto;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
   margin: 0;
   padding: 14px;
   border: 0;
@@ -181,7 +183,8 @@ small,
   color: #fff;
 }
 
-#menu:popover-open {
+/* The columns sit in an inner box: a box with columns and a height limit spills sideways instead of scrolling. */
+#menu > div {
   columns: 2;
   column-gap: 8px;
 }
@@ -846,7 +849,7 @@ section.authors-note {
     right: 16px;
   }
 
-  #menu:popover-open {
+  #menu > div {
     columns: 1;
   }
 

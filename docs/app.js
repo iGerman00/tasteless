@@ -795,7 +795,7 @@ function setUpTheme() {
 /** Fill the menu with every main section. */
 function setUpMenu() {
   const titles = [...document.querySelectorAll('h2 .anchor')];
-  $('menu').innerHTML = titles
+  $('menu').firstElementChild.innerHTML = titles
     .map(title => `<a href="${title.getAttribute('href')}">${escapeHtml(title.textContent.trim())}</a>`)
     .join('');
   $('menu').onclick = ({ target }) => {
