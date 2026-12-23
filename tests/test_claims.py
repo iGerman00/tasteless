@@ -60,7 +60,7 @@ def test_file_versions_are_current():
     from tasteless.build_page import stamp_versions
 
     html = (REPO / "docs/index.html").read_text()
-    assert html.count("?v=") == 4
+    assert html.count("?v=") == 6
     assert stamp_versions(html) == html, "run python -m tasteless.build_page"
 
 
@@ -72,6 +72,8 @@ def test_red_card_lines():
     assert len(lines) == 7
     assert all(rows[line]["hum"] == 0 and rows[line]["s26"] >= 15 for line in lines)
     assert f"{DATA['human_songs']:,} human lyrics" in HTML
+    for line, count in re.findall(r"“([^”]+)”</span><span>(\d+)", (REPO / "tools/embed.html").read_text()):
+        assert rows[line]["s26"] == int(count), line
 
 
 def strings(x):

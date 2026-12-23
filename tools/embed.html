@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Link preview image</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        margin: 0;
+        overflow: hidden;
+        background: #ffd60a;
+        color: #17150e;
+        font-family: Archivo, Arial, sans-serif;
+      }
+
+      h1 {
+        position: absolute;
+        top: 52px;
+        left: 48px;
+        margin: 0;
+        font-size: 246px;
+        font-weight: 800;
+        line-height: 0.82;
+        letter-spacing: -0.055em;
+      }
+
+      p {
+        position: absolute;
+        bottom: 54px;
+        left: 60px;
+        width: 440px;
+        margin: 0;
+        font-size: 43px;
+        font-weight: 800;
+        line-height: 1.14;
+        letter-spacing: -0.02em;
+      }
+
+      .card {
+        position: absolute;
+        border-radius: 30px;
+      }
+
+      .yellow {
+        top: 292px;
+        left: 566px;
+        width: 480px;
+        height: 420px;
+        background: #fff394;
+        box-shadow: 12px 14px 0 #d3ab00;
+        transform: rotate(-7deg);
+      }
+
+      .red {
+        top: 288px;
+        left: 590px;
+        width: 580px;
+        height: 460px;
+        padding: 30px 38px;
+        background: #cf1126;
+        box-shadow: 12px 14px 0 #c9a500;
+        color: #fff;
+        transform: rotate(3deg);
+      }
+
+      .red div {
+        display: flex;
+        justify-content: space-between;
+        padding: 13px 0;
+        border-bottom: 2px solid #ffffff40;
+        font-size: 37px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .red small {
+        display: block;
+        text-align: right;
+        font-size: 26px;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Tasteless</h1>
+    <p>Different AI songs. The same lyrics.</p>
+    <div class="card yellow"></div>
+    <div class="card red">
+      <small>Suno accounts in 2026</small>
+      <div><span>“the room goes still”</span><span>50</span></div>
+      <div><span>“if the world gets loud”</span><span>48</span></div>
+      <div><span>“like it knows my name”</span><span>37</span></div>
+      <div><span>“your boots by the door”</span><span>25</span></div>
+    </div>
+  </body>
+</html>

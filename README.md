@@ -61,6 +61,8 @@ npm install && npm run lint
 
 `npm run fix` corrects most of what it finds.
 
+The image that Discord and social media show with a link is `docs/embed.png`. To change it, edit `tools/embed.html` and run `npm run embed`.
+
 ## Run the tests
 
 ```bash

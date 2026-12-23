@@ -178,9 +178,9 @@ def stamp_versions(html):
 
     def stamp(match):
         name = match[2]
-        return f'{match[1]}="{name}?v={hashlib.sha256((REPO / "docs" / name).read_bytes()).hexdigest()[:8]}"'
+        return f'{match[1]}{name}?v={hashlib.sha256((REPO / "docs" / name).read_bytes()).hexdigest()[:8]}"'
 
-    return re.sub(r'(href|src)="([\w-]+\.(?:css|js))(?:\?v=\w+)?"', stamp, html)
+    return re.sub(r'((?:href|src|content)="(?:https://tasteless\.igerman\.cc/)?)([\w-]+\.(?:css|js|png|svg))(?:\?v=\w+)?"', stamp, html)
 
 
 def write_flags():
